@@ -481,7 +481,7 @@
       "Default Value": "",
       "USD Attribute Namespace": "aif:spec:referenceCoolingMapPointIndex",
       "Attribute Type": "int",
-      "Description": "Zero-based flat index of the cooling-map point for the declared reference input power and net evaporator and condenser capacities. Use AM.009 cooling-axis order with the compressor sequence varying fastest. Omit when the ratings do not identify an exact grid point.",
+      "Description": "Zero-based flat index of the cooling-map point for the declared reference input power and net evaporator and condenser capacities. Use AM.011 cooling-axis order with the compressor sequence varying fastest. Omit when the ratings do not identify an exact grid point.",
       "SI Unit Values": "1",
       "Needed (Required / Optional)": "Optional",
       "Options": "Not required"

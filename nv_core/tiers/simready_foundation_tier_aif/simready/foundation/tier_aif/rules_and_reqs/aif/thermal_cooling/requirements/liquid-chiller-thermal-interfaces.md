@@ -1,4 +1,4 @@
-# Air-cooled chiller thermal interfaces
+# Liquid-cooled chiller thermal interfaces
 
 | Code | TC.004 |
 | --- | --- |

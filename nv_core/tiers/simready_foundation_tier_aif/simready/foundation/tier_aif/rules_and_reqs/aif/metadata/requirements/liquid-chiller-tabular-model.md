@@ -1,4 +1,4 @@
-# Air-cooled chiller tabular model
+# Liquid-cooled chiller tabular model
 
 | Code | AM.011 |
 | --- | --- |

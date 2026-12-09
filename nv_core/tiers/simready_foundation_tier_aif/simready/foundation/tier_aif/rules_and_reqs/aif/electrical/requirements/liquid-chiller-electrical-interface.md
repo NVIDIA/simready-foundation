@@ -1,4 +1,4 @@
-# Air-cooled chiller electrical interface
+# Liquid-cooled chiller electrical interface
 
 | Code | EL.006 |
 | --- | --- |
