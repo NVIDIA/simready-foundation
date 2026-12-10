@@ -7,7 +7,7 @@ from pxr import Sdf, Usd
 
 import simready.foundation.tier_aif.requirements as cap
 
-from .. import _stage, chiller_schema, equipment_classes
+from .. import _stage, chiller_schema, equipment_classes, mv_bess
 from .validation import _PhysicalDimensionsChecker
 
 
@@ -101,6 +101,12 @@ class AIF03EquipmentTemplateChecker(usd_validation_nvidia.BaseRuleChecker):
         if prim_spec is None:
             return  # AM.001 owns Properties-layer availability.
         self._check_types(stage, prim_spec)
+        root = stage.GetDefaultPrim()
+        composed_class = root.GetAttribute("aif:core:assetClass").Get() if root else None
+        if mv_bess.is_bess(_stage.asset_class_value(stage)) or mv_bess.is_bess(composed_class):
+            for error in mv_bess.validate_template(stage):
+                self._AddFailedCheck(requirement=cap.MetadataRequirements.AM_008, message=error, at=stage)
+            return
         if self._check_chiller(stage, prim_spec):
             return
         attr = prim_spec.attributes.get("aif:core:assetClass")

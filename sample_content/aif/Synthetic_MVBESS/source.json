@@ -1,0 +1,220 @@
+{
+  "model_number": "SYN-MV-20",
+  "date": "2026-12-09",
+  "qcode": "Q810924",
+  "description": "Fictional 20 MWh battery energy storage system with four battery enclosures, a power converter, and one 13.8 kV AC terminal.",
+  "attributes": {
+    "aif:spec:electrical:ratedVoltage_V": 13800.0,
+    "aif:spec:activePower": 5040000.0,
+    "aif:spec:reactivePower": -100000.0,
+    "aif:spec:apparentPower": 5100000.0,
+    "aif:spec:electricalCurrent": 4000.0,
+    "aif:spec:shortTimeOvercurrentRatio": 1.5,
+    "aif:spec:shortTimeOvercurrentDuration": 10.0,
+    "aif:spec:electricalFrequency": 59.8,
+    "aif:spec:storage:ratedEnergy_J": 72000000000.0,
+    "aif:spec:storage:socLimits": [
+      0.1,
+      0.9
+    ],
+    "aif:spec:storage:maxChargePower_W": 5040000.0,
+    "aif:spec:storage:maxDischargePower_W": 5040000.0,
+    "aif:spec:storage:chargeEfficiency": 0.96,
+    "aif:spec:storage:dischargeEfficiency": 0.96
+  },
+  "converter": {
+    "ratedLineVoltage_V": 736.1,
+    "ratedLineCurrent_A": 4000.0,
+    "reference": "5.10 MVA rated capacity of the three-phase converter before the step-up transformer. The temporary current limit uses converter rated line current."
+  },
+  "materials": {
+    "enamel": {
+      "color": [
+        0.72,
+        0.75,
+        0.72
+      ],
+      "roughness": 0.52,
+      "metallic": 0.15,
+      "density_kg_m3": 7800
+    },
+    "porcelain": {
+      "color": [
+        0.2,
+        0.27,
+        0.25
+      ],
+      "roughness": 0.3,
+      "metallic": 0.08,
+      "density_kg_m3": 2450
+    },
+    "racks": {
+      "color": [
+        0.1,
+        0.13,
+        0.16
+      ],
+      "roughness": 0.58,
+      "metallic": 0.12,
+      "density_kg_m3": 1300
+    },
+    "slate": {
+      "color": [
+        0.095,
+        0.125,
+        0.145
+      ],
+      "roughness": 0.47,
+      "metallic": 0.55,
+      "density_kg_m3": 7800
+    },
+    "aluminum": {
+      "color": [
+        0.4,
+        0.46,
+        0.47
+      ],
+      "roughness": 0.44,
+      "metallic": 0.66,
+      "density_kg_m3": 2700
+    },
+    "transformer": {
+      "color": [
+        0.25,
+        0.36,
+        0.34
+      ],
+      "roughness": 0.5,
+      "metallic": 0.22,
+      "density_kg_m3": 7800
+    },
+    "copper": {
+      "color": [
+        0.45,
+        0.23,
+        0.11
+      ],
+      "roughness": 0.38,
+      "metallic": 0.78,
+      "density_kg_m3": 8960
+    },
+    "amber": {
+      "color": [
+        0.82,
+        0.49,
+        0.08
+      ],
+      "roughness": 0.46,
+      "metallic": 0.12,
+      "density_kg_m3": 1150
+    },
+    "steelBlue": {
+      "color": [
+        0.22,
+        0.33,
+        0.39
+      ],
+      "roughness": 0.54,
+      "metallic": 0.23,
+      "density_kg_m3": 7800
+    },
+    "core": {
+      "color": [
+        0.19,
+        0.22,
+        0.24
+      ],
+      "roughness": 0.65,
+      "metallic": 0.12,
+      "density_kg_m3": 3900
+    },
+    "switchgear": {
+      "color": [
+        0.22,
+        0.33,
+        0.39
+      ],
+      "roughness": 0.54,
+      "metallic": 0.23,
+      "density_kg_m3": 800
+    }
+  },
+  "ports": {
+    "MVTerminal": {
+      "position": [
+        8.73,
+        -1.05,
+        1.12
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "properties": {
+        "domain": [
+          "token",
+          "electrical"
+        ],
+        "direction": [
+          "token",
+          "bidirectional"
+        ],
+        "system": [
+          "token",
+          "power"
+        ],
+        "disconnectType": [
+          "token",
+          "hardwired"
+        ],
+        "serviceClearance": [
+          "float",
+          1.2
+        ],
+        "electrical:matingDepth": [
+          "float",
+          0.0
+        ],
+        "electrical:nominalVoltage": [
+          "float",
+          13800.0
+        ],
+        "electrical:maxCurrent": [
+          "float",
+          215.0
+        ],
+        "electrical:phases": [
+          "int",
+          3
+        ],
+        "electrical:frequency": [
+          "float",
+          60.0
+        ],
+        "electrical:connectorType": [
+          "token",
+          "hardwired"
+        ],
+        "electrical:ratedPower": [
+          "float",
+          5040000.0
+        ],
+        "electrical:breakerRating": [
+          "float",
+          250.0
+        ],
+        "electrical:powerFactor": [
+          "float",
+          0.99
+        ]
+      }
+    }
+  },
+  "operatingPoint": {
+    "terminal": "13.8 kV AC terminal",
+    "positiveActivePower": "export to the grid",
+    "positiveReactivePower": "reactive power injected into the grid",
+    "assumption": "Positive active power and negative reactive power denote discharging and reactive power absorbed. The 59.8 Hz operating case is distinct from the nominal 60 Hz site frequency."
+  }
+}

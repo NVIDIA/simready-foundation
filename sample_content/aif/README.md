@@ -19,6 +19,10 @@ Central.
 Each asset states its licence on `SimReady_Metadata.asset_license`, as the
 rest of `sample_content` does. These samples are **CC-BY 4.0**.
 
+## AIF 0.3 equipment
+
+[Synthetic MV BESS](Synthetic_MVBESS/README.md) is a 20 MWh battery energy storage system with a bidirectional 13.8 kV terminal. It exercises the `AIF-Entity` and `MV-BESS` profiles at 0.3.0.
+
 ## Against the test fixtures
 
 The tier's own fixtures stay under

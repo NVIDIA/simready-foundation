@@ -83,8 +83,8 @@ def _validate(doc: dict, filename: str) -> None:
                    f"'electricalAC.applies' is true, so '{name}' must name an attribute")
 
 
-def _validate_chiller_schema(doc, filename):
-    """A versioned chiller sheet defines typed rows and supplies dedicated interface checks."""
+def _validate_versioned_schema(doc, filename):
+    """A versioned equipment class defines its typed rows and required attributes."""
     _validate_identity(doc, filename)
     _check(doc.get("introducedIn", "0.3.0") == "0.3.0", filename, "schema version must be 0.3.0")
     fields = doc["attributes"]
@@ -102,7 +102,7 @@ def _validate_chiller_schema(doc, filename):
 def _load() -> dict:
     classes = {}
     version_dir = _CONFIG_DIR / "v0.3"
-    paths = [*_CONFIG_DIR.glob("aif-equipment-*.json"), *version_dir.glob("aif-equipment-*-chiller.json")]
+    paths = [*_CONFIG_DIR.glob("aif-equipment-*.json"), *version_dir.glob("aif-equipment-*.json")]
     for path in sorted(paths):
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
@@ -110,7 +110,7 @@ def _load() -> dict:
             raise ValueError(f"{path.name}: not valid JSON -- {exc}") from exc
         _check(isinstance(doc, dict), path.name, "must hold a JSON object")
         if path.parent == version_dir:
-            _validate_chiller_schema(doc, path.name)
+            _validate_versioned_schema(doc, path.name)
             doc.setdefault("introducedIn", "0.3.0")
         else:
             _validate(doc, path.name)
@@ -124,6 +124,7 @@ def _load() -> dict:
 
 
 _CLASSES_03 = _load()
+BESS_DEFINITIONS = _CLASSES_03["mv-bess"]["attributeDefinitions"]
 # Published AM.007 class lookup remains unchanged when a 0.3-only class is added.
 _CLASSES = {key: doc for key, doc in _CLASSES_03.items()
             if doc.get("introducedIn", "0.1.0") in ("0.1.0", "0.2.0")}
