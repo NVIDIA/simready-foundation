@@ -1,0 +1,13 @@
+{
+  "id": "CAP207_MVBESS.0-3-0",
+  "display_name": "Medium-voltage battery energy storage system",
+  "requirements": [
+    "AM.012",
+    "EL.007"
+  ],
+  "dependencies": [
+    "CAP200_AifMetadata.0-3-0",
+    "CAP201_ConnectionPoints.0-3-0",
+    "CAP203_Electrical.0-3-0"
+  ]
+}

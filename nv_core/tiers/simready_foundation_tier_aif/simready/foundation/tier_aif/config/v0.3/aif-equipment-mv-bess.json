@@ -1,0 +1,181 @@
+{
+  "class": "mv-bess",
+  "displayName": "Medium-voltage battery energy storage system",
+  "assetClassTokens": [
+    "MVBESS"
+  ],
+  "attributes": [
+    "aif:spec:electrical:ratedVoltage_V",
+    "aif:spec:activePower_W",
+    "aif:spec:reactivePower_var",
+    "aif:spec:apparentPower_VA",
+    "aif:spec:electricalCurrent_A",
+    "aif:spec:shortTimeOvercurrentRatio",
+    "aif:spec:shortTimeOvercurrentDuration_s",
+    "aif:spec:electricalFrequency_Hz",
+    "aif:spec:storage:ratedEnergy_J",
+    "aif:spec:storage:socLimits",
+    "aif:spec:storage:maxChargePower_W",
+    "aif:spec:storage:maxDischargePower_W",
+    "aif:spec:storage:chargeEfficiency",
+    "aif:spec:storage:dischargeEfficiency"
+  ],
+  "requiredAttributes": [
+    "aif:spec:electrical:ratedVoltage_V",
+    "aif:spec:activePower_W",
+    "aif:spec:reactivePower_var",
+    "aif:spec:apparentPower_VA",
+    "aif:spec:electricalCurrent_A",
+    "aif:spec:shortTimeOvercurrentRatio",
+    "aif:spec:shortTimeOvercurrentDuration_s",
+    "aif:spec:electricalFrequency_Hz",
+    "aif:spec:storage:ratedEnergy_J",
+    "aif:spec:storage:socLimits",
+    "aif:spec:storage:maxChargePower_W",
+    "aif:spec:storage:maxDischargePower_W",
+    "aif:spec:storage:chargeEfficiency",
+    "aif:spec:storage:dischargeEfficiency"
+  ],
+  "attributeDefinitions": {
+    "aif:spec:electrical:ratedVoltage_V": {
+      "Parameter": "Rated AC terminal voltage",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:electrical:ratedVoltage_V",
+      "Attribute Type": "float",
+      "Description": "Manufacturer-rated line-to-line voltage at the medium-voltage AC terminal.",
+      "SI Unit Values": "V",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:activePower_W": {
+      "Parameter": "Active power",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:activePower_W",
+      "Attribute Type": "float",
+      "Description": "Signed real power exchanged at the AC terminal at the reference operating point. Document the direction of positive power.",
+      "SI Unit Values": "W",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:reactivePower_var": {
+      "Parameter": "Reactive power",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:reactivePower_var",
+      "Attribute Type": "float",
+      "Description": "Signed reactive power exchanged at the AC terminal at the reference operating point. Document the direction of positive reactive power.",
+      "SI Unit Values": "var",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:apparentPower_VA": {
+      "Parameter": "Apparent power",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:apparentPower_VA",
+      "Attribute Type": "float",
+      "Description": "AC apparent power. Identify the terminal and whether the value is a rating or an operating value.",
+      "SI Unit Values": "VA",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:electricalCurrent_A": {
+      "Parameter": "AC current",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:electricalCurrent_A",
+      "Attribute Type": "float",
+      "Description": "AC line current. Identify the transformer side and whether the value is a rating or an operating value.",
+      "SI Unit Values": "A",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:shortTimeOvercurrentRatio": {
+      "Parameter": "Short-time overcurrent capability",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:shortTimeOvercurrentRatio",
+      "Attribute Type": "float",
+      "Description": "Permitted short-time current divided by its reference current. Identify the reference current and the applicable terminal.",
+      "SI Unit Values": "",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:shortTimeOvercurrentDuration_s": {
+      "Parameter": "Short-time overcurrent duration",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:shortTimeOvercurrentDuration_s",
+      "Attribute Type": "float",
+      "Description": "Maximum time the inverter can sustain the specified short-time overcurrent.",
+      "SI Unit Values": "s",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:electricalFrequency_Hz": {
+      "Parameter": "AC frequency",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:electricalFrequency_Hz",
+      "Attribute Type": "float",
+      "Description": "AC terminal frequency at the reference operating point.",
+      "SI Unit Values": "Hz",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:storage:ratedEnergy_J": {
+      "Parameter": "Rated energy capacity",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:storage:ratedEnergy_J",
+      "Attribute Type": "float",
+      "Description": "Manufacturer-rated stored energy used as the state-of-charge basis.",
+      "SI Unit Values": "J",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:storage:socLimits": {
+      "Parameter": "Manufacturer state-of-charge limits",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:storage:socLimits",
+      "Attribute Type": "float2",
+      "Description": "Lower and upper permitted state of charge, in that order, as fractions of rated stored energy.",
+      "SI Unit Values": "",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:storage:maxChargePower_W": {
+      "Parameter": "Rated continuous charge power",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:storage:maxChargePower_W",
+      "Attribute Type": "float",
+      "Description": "Maximum continuous AC charging input at the declared rating conditions.",
+      "SI Unit Values": "W",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:storage:maxDischargePower_W": {
+      "Parameter": "Rated continuous discharge power",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:storage:maxDischargePower_W",
+      "Attribute Type": "float",
+      "Description": "Maximum continuous AC discharging output at the declared rating conditions.",
+      "SI Unit Values": "W",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:storage:chargeEfficiency": {
+      "Parameter": "Rated charging efficiency",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:storage:chargeEfficiency",
+      "Attribute Type": "float",
+      "Description": "Fraction of AC charging energy retained as stored energy at the rated operating point.",
+      "SI Unit Values": "",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    },
+    "aif:spec:storage:dischargeEfficiency": {
+      "Parameter": "Rated discharging efficiency",
+      "Default Value": "",
+      "USD Attribute Namespace": "aif:spec:storage:dischargeEfficiency",
+      "Attribute Type": "float",
+      "Description": "Fraction of energy withdrawn from storage delivered at the AC terminal at the rated operating point.",
+      "SI Unit Values": "",
+      "Needed (Required / Optional)": "Required",
+      "Options": "Not required"
+    }
+  }
+}
