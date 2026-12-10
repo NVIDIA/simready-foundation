@@ -17,7 +17,6 @@ REPO = HERE.parents[2]
 CSV = REPO / "standards/equipment-classes/aif-v0.3/mv-bess.csv"
 NAME = "Synthetic_MVBESS"
 TYPES = {
-    "double": Sdf.ValueTypeNames.Double,
     "float2": Sdf.ValueTypeNames.Float2,
     "float": Sdf.ValueTypeNames.Float,
     "int": Sdf.ValueTypeNames.Int,
