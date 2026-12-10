@@ -40,7 +40,10 @@ def validate_template(stage):
         if not all(math.isfinite(component) for component in components):
             yield f"{name}: values must be finite."
         unit = row["SI Unit Values"]
-        if attr.GetCustomDataByKey("units") != unit:
+        authored_unit = attr.GetCustomDataByKey("units")
+        if not unit and authored_unit not in (None, ""):
+            yield f"{name}: omit units for this dimensionless value."
+        elif unit and authored_unit != unit:
             yield f"{name}: customData units must be {unit!r}."
 
 
@@ -70,10 +73,10 @@ class BESSOperatingEnvelopeChecker(usd_validation_nvidia.BaseRuleChecker):
             elif suffix == "shortTimeOvercurrentRatio":
                 valid = value >= 1
                 reason = "must be at least one"
-            elif suffix in {"apparentPower", "electricalCurrent"}:
+            elif suffix in {"apparentPower_VA", "electricalCurrent_A"}:
                 valid = value >= 0
                 reason = "must be nonnegative"
-            elif suffix in {"activePower", "reactivePower"}:
+            elif suffix in {"activePower_W", "reactivePower_var"}:
                 continue  # Signed terminal exchange.
             else:
                 valid = value > 0

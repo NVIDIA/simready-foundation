@@ -56,7 +56,9 @@ def test_review_csv_agrees_with_packaged_schema_and_composed_sample():
         assert row["Needed (Required / Optional)"] == "Required"
         attr = root.GetAttribute(name)
         assert attr.GetTypeName() == Sdf.ValueTypeNames.Find(row["Attribute Type"])
-        assert attr.GetCustomDataByKey("units") == row["SI Unit Values"]
+        unit = row["SI Unit Values"]
+        assert attr.GetCustomDataByKey("units") == (unit or None)
+        assert name.endswith("_" + unit) if unit else "_" not in name
         assert attr.Get() == pytest.approx(values[name])
 
 
@@ -69,14 +71,14 @@ def test_sample_electrical_boundaries():
     assert terminal.GetAttribute(CP + "direction").Get() == "bidirectional"
     assert terminal.GetAttribute(CP + "electrical:nominalVoltage").Get() == 13_800
     assert terminal.GetAttribute(CP + "electrical:frequency").Get() == 60
-    assert root.GetAttribute("aif:spec:electricalFrequency").Get() == pytest.approx(59.8)
+    assert root.GetAttribute("aif:spec:electricalFrequency_Hz").Get() == pytest.approx(59.8)
     converter = json.loads((SAMPLE / "source.json").read_text(encoding="utf-8"))["converter"]
-    current = root.GetAttribute("aif:spec:electricalCurrent").Get()
+    current = root.GetAttribute("aif:spec:electricalCurrent_A").Get()
     assert current == converter["ratedLineCurrent_A"] == 4000
-    rating = root.GetAttribute("aif:spec:apparentPower").Get()
+    rating = root.GetAttribute("aif:spec:apparentPower_VA").Get()
     assert rating == pytest.approx(math.sqrt(3) * converter["ratedLineVoltage_V"] * current, rel=1e-4)
-    p = root.GetAttribute("aif:spec:activePower").Get()
-    q = root.GetAttribute("aif:spec:reactivePower").Get()
+    p = root.GetAttribute("aif:spec:activePower_W").Get()
+    q = root.GetAttribute("aif:spec:reactivePower_var").Get()
     assert (p, q) == (5_040_000, -100_000)
     assert math.hypot(p, q) <= rating
 
@@ -108,7 +110,7 @@ def test_relocated_sample_passes_profile(relocated, profile):
     ("storage:dischargeEfficiency", 0),
     ("storage:ratedEnergy_J", -1),
     ("shortTimeOvercurrentRatio", .9),
-    ("shortTimeOvercurrentDuration", 0),
+    ("shortTimeOvercurrentDuration_s", 0),
 ])
 def test_bess_rejects_invalid_envelope(relocated, name, invalid):
     stage = Usd.Stage.Open(str(relocated))
@@ -120,8 +122,8 @@ def test_bess_rejects_invalid_envelope(relocated, name, invalid):
 def test_signed_active_and_reactive_power_can_reverse(relocated):
     stage = Usd.Stage.Open(str(relocated))
     root = stage.GetDefaultPrim()
-    assert root.GetAttribute("aif:spec:activePower").Set(-5_040_000)
-    assert root.GetAttribute("aif:spec:reactivePower").Set(100_000)
+    assert root.GetAttribute("aif:spec:activePower_W").Set(-5_040_000)
+    assert root.GetAttribute("aif:spec:reactivePower_var").Set(100_000)
     stage.GetRootLayer().Save()
     assert_no_failures(relocated, ["AM.008", "AM.012"])
 
@@ -130,7 +132,7 @@ def test_signed_active_and_reactive_power_can_reverse(relocated):
 def test_bess_schema_checks_required_metadata(relocated, mutation):
     stage = Usd.Stage.Open(str(relocated.parent / "layers/Synthetic_MVBESS_Properties.usda"))
     root = stage.GetDefaultPrim()
-    name = "aif:spec:activePower"
+    name = "aif:spec:activePower_W"
     if mutation == "wrong_unit":
         root.GetAttribute(name).SetCustomDataByKey("units", "kW")
     elif mutation == "nonfinite":
@@ -139,6 +141,15 @@ def test_bess_schema_checks_required_metadata(relocated, mutation):
         assert root.RemoveProperty(name)
         if mutation == "wrong_type":
             root.CreateAttribute(name, Sdf.ValueTypeNames.String).Set("5040000")
+    stage.GetRootLayer().Save()
+    assert_rule_fires(relocated, "AM.008")
+
+
+def test_dimensionless_attribute_rejects_unit_one(relocated):
+    layer = relocated.parent / "layers/Synthetic_MVBESS_Properties.usda"
+    stage = Usd.Stage.Open(str(layer))
+    attr = stage.GetDefaultPrim().GetAttribute("aif:spec:shortTimeOvercurrentRatio")
+    attr.SetCustomDataByKey("units", "1")
     stage.GetRootLayer().Save()
     assert_rule_fires(relocated, "AM.008")
 

@@ -2,7 +2,9 @@
 
 Use `MVBESS` for an integrated battery, inverter and step-up transformer with
 a bidirectional AC grid connection. Author the 14 required fields on the
-Properties sublayer’s default prim.
+Properties sublayer’s default prim. For quantities with units, the attribute
+name ends in an underscore and the unit symbol. The overcurrent ratio, state-of-charge
+limits and efficiencies have unsuffixed names and empty unit fields.
 
 [Attribute sheet](mv-bess.csv) · [Synthetic USD example](../../../sample_content/aif/Synthetic_MVBESS/README.md)
 

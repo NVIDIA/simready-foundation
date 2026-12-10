@@ -242,7 +242,8 @@ def properties_layer(path, source, mass, size):
         attr = root.CreateAttribute(name, TYPES[row["Attribute Type"]], custom=True)
         value = attributes[name]
         attr.Set(Gf.Vec2f(*value) if row["Attribute Type"] == "float2" else value)
-        attr.SetCustomDataByKey("units", row["SI Unit Values"])
+        if row["SI Unit Values"]:
+            attr.SetCustomDataByKey("units", row["SI Unit Values"])
         attr.SetDocumentation(row["Description"])
     common = {
         "manufacturer": ("string", "Synthetic"),
