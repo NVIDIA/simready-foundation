@@ -2,6 +2,10 @@
 
 SYN-MV-20 is a fictional 20 MWh BESS. Four battery enclosures share a power converter and a step-up transformer. The cable entry plate on the MV switchgear carries the single bidirectional 13.8 kV connection point.
 
+[Standalone battery enclosure](asset/layers/BatteryEnclosure.usda) · [Transparent enclosure preview](preview.png)
+
+The enclosure USD contains one white battery cabinet with paired locking end doors and a louver band along each side. The system references four copies. All electrical ratings below apply to the integrated system.
+
 ## Electrical data
 
 | Quantity | Synthetic value and basis |

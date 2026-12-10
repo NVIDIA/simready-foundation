@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade
 
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 CSV = REPO / "standards/equipment-classes/aif-v0.3/mv-bess.csv"
@@ -108,85 +109,118 @@ class Geometry:
 
 
 def battery_enclosure(g, name, x, y):
-    """A four-bay battery enclosure with a separate cooling compartment."""
+    """Long white equipment enclosure, with service doors and an end cooling cabinet."""
 
     def box(part, dx, dy, z, size, material):
         g.box(f"{name}/{part}", (x + dx, y + dy, z), size, material)
 
-    for k, offset in enumerate((-1.16, 1.16)):
-        box(f"Rail{k}/Web", 0, offset, 0.09, (6.10, 0.012, 0.148), "slate")
-        for n, z in enumerate((0.008, 0.172)):
-            box(f"Rail{k}/Flange{n}", 0, offset, z, (6.10, 0.12, 0.016), "slate")
-    box("Roof", 0, 0, 2.896, (6.1, 2.44, 0.008), "enamel")
-    for sign in (-1, 1):
-        side = "Front" if sign < 0 else "Back"
-        box(f"End{side}", sign * 3.02, 0, 1.49, (0.008, 2.4, 2.62), "enamel")
-        box(f"{side}/Backing", 0, sign * 1.214, 1.49, (6.02, 0.003, 2.62), "slate")
-        for i in range(5):
-            dx = -2.41 + 1.205 * i
-            panel = f"{side}/Bay{i + 1}"
-            box(f"{panel}/Door", dx, sign * 1.218, 1.48, (1.17, 0.006, 2.54), "enamel")
-            box(f"{panel}/Latch", dx + 0.45, sign * 1.245, 1.38, (0.045, 0.036, 0.18), "slate")
-            for j, z in enumerate((0.57, 2.39)):
-                box(f"{panel}/Hinge{j}", dx - 0.55, sign * 1.235, z, (0.032, 0.028, 0.12), "aluminum")
-        # The fifth bay contains the cooling unit.
-        box(f"{side}/VentRecess", 2.41, sign * 1.236, 2.11, (0.85, 0.012, 0.88), "slate")
-        for j in range(9):
-            box(f"{side}/Louver{j}", 2.41, sign * 1.251, 1.73 + 0.095 * j, (0.84, 0.018, 0.031), "aluminum")
-    for i in range(4):
-        box(f"Rack{i + 1}", -2.41 + i * 1.205, 0, 1.4, (1.12, 2.11, 2.33), "racks")
-    box("CoolingPack", 2.41, 0, 1.35, (0.69, 1.66, 1.65), "racks")
-    for i, dy in enumerate((-0.55, 0.55)):
-        g.disc(f"{name}/FanWell{i}", (x + 2.41, y + dy, 2.92), 0.42, 0.04, "slate", 32)
-        for j in range(7):
-            offset = 0.10 * (j - 3)
-            chord = 2 * math.sqrt(0.38**2 - offset**2)
-            box(f"Fan{i}Grille{j}", 2.41, dy + offset, 2.95, (chord, 0.024, 0.02), "aluminum")
-    box("WarningBadge", 2.20, -1.235, 1.26, (0.19, 0.012, 0.21), "amber")
+    # Perimeter rails and corner fittings carry the enclosure on its pad.
+    for sign, side in ((-1, "Front"), (1, "Rear")):
+        box(f"Frame/{side}Lower", 0, sign * 1.21, 0.092, (8.00, 0.055, 0.18), "enamel")
+        box(f"Frame/{side}Foot", 0, sign * 1.21, 0.01, (8.00, 0.10, 0.02), "slate")
+        box(f"Frame/{side}Header", 0, sign * 1.21, 2.94, (8.00, 0.08, 0.085), "enamel")
+        for end_sign, end in ((-1, "West"), (1, "East")):
+            dx, dy = end_sign * 3.94, sign * 1.20
+            box(f"Frame/{end}{side}Post", dx, dy, 1.50, (0.085, 0.10, 2.84), "enamel")
+            for level, z in (("Lower", 0.08), ("Upper", 2.94)):
+                pad = f"Frame/{end}{side}{level}"
+                box(f"{pad}Fitting", dx, dy, z, (0.18, 0.15, 0.16), "enamel")
+                box(f"{pad}Opening", dx, sign * 1.277, z, (0.060, 0.004, 0.031), "slate")
+
+        box(f"{side}/LouverBed", 0, sign * 1.217, 2.81, (7.74, 0.028, 0.175), "slate")
+        for blade in range(4):
+            box(f"{side}/LouverBlade{blade}", 0, sign * 1.242, 2.74 + blade * 0.043,
+                (7.74, 0.031, 0.014), "aluminum")
+        for pillar in range(1, 6):
+            box(f"{side}/LouverPillar{pillar}", -3.88 + pillar * 1.29, sign * 1.253, 2.81,
+                (0.025, 0.016, 0.18), "enamel")
+        box(f"{side}/DoorBacking", 0, sign * 1.207, 1.445, (7.82, 0.006, 2.535), "seam")
+        for i in range(6):
+            dx = (i - 2.5) * 1.30
+            panel = f"{side}/Access{i + 1}"
+            box(f"{panel}/Door", dx, sign * 1.221, 1.445, (1.286, 0.021, 2.535), "enamel")
+            box(f"{panel}/Handle", dx + 0.51, sign * 1.252, 1.23, (0.035, 0.033, 0.19), "latches")
+        box(f"{side}/WarningLabel", -3.24, sign * 1.235, 1.61, (0.17, 0.005, 0.085), "amber")
+
+    box("Roof/Sheet", 0, 0, 3.001, (8.045, 2.53, 0.036), "roof")
+    for i, dy in enumerate((-0.64, 0.0, 0.64)):
+        box(f"Roof/Seam{i}", 0, dy, 3.023, (7.98, 0.012, 0.008), "roof")
+
+    # Paired container doors face the service aisle. Each rod is clamped to its door.
+    box("EndDoors/Backing", -3.947, 0, 1.46, (0.04, 2.41, 2.83), "seam")
+    for i, dy in enumerate((-0.592, 0.592), 1):
+        prefix = f"EndDoors/Door{i}"
+        box(f"{prefix}/Panel", -3.974, dy, 1.49, (0.026, 1.164, 2.71), "enamel")
+        for j, lateral in enumerate((-0.39, 0.39)):
+            rod_y = dy + lateral
+            g.disc(f"{name}/{prefix}/Rod{j}", (x - 4.005, y + rod_y, 1.49), 0.021, 2.58, "aluminum", 8)
+            for k, z in enumerate((0.26, 1.31, 2.59)):
+                box(f"{prefix}/Rod{j}Clamp{k}", -4.021, rod_y, z, (0.038, 0.086, 0.060), "latches")
+            box(f"{prefix}/Keeper{j}", -4.033, rod_y + 0.080, 1.06, (0.028, 0.16, 0.027), "latches")
+        box(f"{prefix}/Label", -3.991, dy, 1.67, (0.005, 0.105, 0.125), "amber")
+        for j, z in enumerate((0.47, 1.48, 2.44)):
+            box(f"{prefix}/Hinge{j}", -3.995, 1.088 if dy > 0 else -1.088, z,
+                (0.038, 0.19, 0.065), "enamel")
+
+    box("EastEnd/Wall", 3.974, 0, 1.46, (0.018, 2.40, 2.83), "enamel")
+    for i, dy in enumerate((-0.64, 0.64)):
+        cooler = f"EastEnd/CoolingCabinet{i + 1}"
+        box(f"{cooler}/Foot", 4.27, dy, 0.13, (0.52, 0.85, 0.20), "aluminum")
+        box(f"{cooler}/Case", 4.30, dy, 1.24, (0.61, 0.9, 2.04), "cooler")
+        box(f"{cooler}/Cap", 4.30, dy, 2.28, (0.68, 0.94, 0.045), "roof")
+        box(f"{cooler}/Door", 4.62, dy, 1.25, (0.025, 0.85, 1.96), "enamel")
+        box(f"{cooler}/Grille", 4.637, dy, 0.65, (0.008, 0.65, 0.50), "seam")
+        for j in range(5):
+            box(f"{cooler}/Slot{j}", 4.644, dy, 0.46 + j * 0.092, (0.012, 0.65, 0.037), "aluminum")
+        box(f"{cooler}/Label", 4.638, dy, 1.70, (0.008, 0.11, 0.09), "amber")
+
+    for i in range(6):
+        box(f"Storage/Rack{i + 1}", (i - 2.5) * 1.28, 0, 1.41, (1.13, 2.12, 2.36), "racks")
 
 
 def converter_and_substation(g, terminal):
-    """Converter cabinets, a finned step-up transformer and the MV cable box."""
-    for i, y in enumerate((-1.55, 0.55, 2.65)):
-        g.box(f"Power/Skid/Rail{i}", (6.76, y, 0.115), (5.15, 0.04, 0.23), "slate")
-    g.box("Power/Skid/Deck", (6.76, 0.56, 0.235), (5.15, 4.35, 0.01), "slate")
-    for i in range(3):
-        x = 5.19 + i * 1.47
-        name = f"Power/Converter{i + 1}"
-        g.box(f"{name}/Core", (x, 1.71, 1.14), (1.38, 1.47, 1.82), "racks")
-        g.box(f"{name}/Door", (x, 0.96, 1.14), (1.34, 0.035, 1.75), "steelBlue")
-        g.box(f"{name}/Cap", (x, 1.71, 2.08), (1.45, 1.54, 0.08), "enamel")
-        for j in range(7):
-            g.box(f"{name}/Louver{j}", (x, 0.933, 1.29 + 0.082 * j), (0.95, 0.023, 0.029), "aluminum")
-        g.box(f"{name}/Latch", (x + 0.5, 0.933, 0.95), (0.045, 0.03, 0.16), "slate")
-
-    g.box("Power/Transformer/Tank", (5.99, -0.40, 1.11), (2.05, 1.25, 1.7), "core")
-    g.box("Power/Transformer/Lid", (5.99, -0.40, 2.01), (2.21, 1.39, 0.10), "transformer")
-    for i in range(15):
-        g.box(f"Power/Transformer/Fin{i}", (5.04 + 0.137 * i, -1.12, 1.1), (0.035, 0.30, 1.46), "transformer")
-    for i in range(3):
-        x = 5.35 + i * 0.64
-        for j in range(5):
-            g.disc(
-                f"Power/Transformer/Bushing{i}Ring{j}",
-                (x, -0.45, 2.13 + 0.085 * j),
-                0.106 - 0.005 * j,
-                0.078,
-                "porcelain",
-            )
-        g.disc(f"Power/Transformer/Stud{i}", (x, -0.45, 2.52), 0.042, 0.13, "copper")
-
+    """Enclosed pad-mounted transformer, converter and MV switchgear."""
     tx, ty, tz = terminal
-    g.box("Power/MVSwitchgear/Case", (tx, ty + 0.62, 1.15), (1.1, 1.18, 1.8), "switchgear")
-    g.box("Power/MVSwitchgear/EntryPlate", (tx, ty + 0.015, tz), (0.42, 0.03, 0.36), "slate")
-    g.box("Power/MVSwitchgear/Badge", (tx, ty + 0.022, 1.6), (0.16, 0.012, 0.16), "amber")
+    for name, x, y, width, depth, height, material in (
+        ("Transformer", -0.63, -6.40, 1.83, 1.49, 1.98, "transformer"),
+        ("Converter", 0.93, -6.04, 1.13, 0.70, 1.86, "transformer"),
+        ("MVSwitchgear", tx, ty + 0.43, 0.97, 0.82, 1.62, "switchgear"),
+    ):
+        path = f"Power/{name}"
+        g.box(f"{path}/Plinth", (x, y, 0.065), (width - 0.07, depth - 0.07, 0.13), "slate")
+        g.box(f"{path}/Case", (x, y, (height + 0.13) / 2), (width, depth, height - 0.13), material)
+        g.box(f"{path}/RainCap", (x, y, height + 0.026), (width + 0.08, depth + 0.08, 0.052), "greenTrim")
+        front = y - depth / 2
+        for i in range(2):
+            door_x = x + (i - 0.5) * width / 2
+            g.box(f"{path}/Door{i + 1}", (door_x, front - 0.008, (height + 0.17) / 2),
+                  (width / 2 - 0.018, 0.016, height - 0.19), "greenTrim")
+        g.box(f"{path}/Handle", (x + 0.06, front - 0.030, 0.89), (0.03, 0.027, 0.13), "slate")
+        g.box(f"{path}/DataPlate", (x + width * 0.26, front - 0.019, 1.19),
+              (0.12, 0.006, 0.16), "aluminum")
+    for side, panel_x in (("Left", -1.075), ("Right", -0.185)):
+        g.box(f"Power/Transformer/Grille{side}", (panel_x, -6.40, 2.042), (0.74, 1.20, 0.018), "slate")
+        for i in range(12):
+            g.box(f"Power/Transformer/Grille{side}Blade{i}", (panel_x, -6.955 + 0.10 * i, 2.065),
+                  (0.74, 0.060, 0.028), "greenTrim")
+    g.box("Power/MVSwitchgear/EntryPlate", (tx, ty + 0.002, tz), (0.29, 0.004, 0.20), "slate")
 
 
 def geometry_layer(path, source):
+    component_path = path.with_name("BatteryEnclosure.usda")
+    component_stage = new_stage(component_path)
+    enclosure = Geometry(component_stage, source)
+    battery_enclosure(enclosure, "Cabinet", 0, 0)
+    component_stage.GetDefaultPrim().SetDisplayName("Battery enclosure")
+    component_stage.GetRootLayer().Save()
+
     stage = new_stage(path)
     geometry = Geometry(stage, source)
-    for i, (x, y) in enumerate(((-6.13, -2.03), (0.16, -2.03), (-6.13, 2.03), (0.16, 2.03)), 1):
-        battery_enclosure(geometry, f"Battery{i}", x, y)
+    for i, (x, y) in enumerate(((-5.0, -2.75), (5.0, -2.75), (-5.0, 2.75), (5.0, 2.75)), 1):
+        unit = UsdGeom.Xform.Define(stage, f"/world/Geometry/Battery{i}")
+        unit.GetPrim().GetReferences().AddReference("./BatteryEnclosure.usda")
+        unit.AddTranslateOp().Set(Gf.Vec3d(x, y, 0))
+        geometry.mass += enclosure.mass
     converter_and_substation(geometry, source["ports"]["MVTerminal"]["position"])
     UsdPhysics.MassAPI.Apply(stage.GetDefaultPrim()).CreateMassAttr(geometry.mass)
     stage.GetRootLayer().Save()
@@ -285,41 +319,20 @@ def entry_layer(path, source, mass, size):
 
 
 def presentation(path):
-    if path.exists():
-        path.unlink()
-    stage = Usd.Stage.CreateNew(str(path))
-    root = UsdGeom.Xform.Define(stage, "/Presentation").GetPrim()
-    stage.SetDefaultPrim(root)
-    UsdGeom.SetStageUpAxis(stage, "Z")
-    UsdGeom.SetStageMetersPerUnit(stage, 1)
-    asset = UsdGeom.Xform.Define(stage, "/Presentation/BESS").GetPrim()
-    asset.GetReferences().AddReference(f"./asset/{NAME}.usda")
-    camera = UsdGeom.Camera.Define(stage, "/Presentation/Camera")
-    view = Gf.Matrix4d().SetLookAt(Gf.Vec3d(24, -35, 20), Gf.Vec3d(0, 0, 1.0), Gf.Vec3d(0, 0, 1))
+    stage = new_stage(path)
+    root = stage.GetDefaultPrim()
+    model = UsdGeom.Xform.Define(stage, root.GetPath().AppendChild("Enclosure"))
+    model.GetPrim().GetReferences().AddReference("./asset/layers/BatteryEnclosure.usda")
+    camera = UsdGeom.Camera.Define(stage, "/world/Camera")
+    view = Gf.Matrix4d().SetLookAt(Gf.Vec3d(-9, -15, 7.1), Gf.Vec3d(0.15, 0, 1.4), Gf.Vec3d(0, 0, 1))
     camera.AddTransformOp().Set(view.GetInverse())
-    camera.CreateFocalLengthAttr(65)
+    camera.CreateFocalLengthAttr(63)
     camera.CreateHorizontalApertureAttr(36)
-    camera.CreateVerticalApertureAttr(24)
-    key = UsdLux.DistantLight.Define(stage, "/Presentation/Key")
-    key.CreateIntensityAttr(6.0)
-    key.CreateAngleAttr(1)
-    key.AddRotateXYZOp().Set(Gf.Vec3f(27, -28, -18))
-    fill = UsdLux.DistantLight.Define(stage, "/Presentation/Fill")
-    fill.CreateIntensityAttr(2.8)
-    fill.AddRotateXYZOp().Set(Gf.Vec3f(-28, 30, 20))
-    ground = UsdGeom.Mesh.Define(stage, "/Presentation/Ground")
-    ground.CreatePointsAttr([(-100, -100, -0.005), (100, -100, -0.005), (100, 100, -0.005), (-100, 100, -0.005)])
-    ground.CreateFaceVertexCountsAttr([4])
-    ground.CreateFaceVertexIndicesAttr([0, 1, 2, 3])
-    ground.CreateSubdivisionSchemeAttr("none")
-    ground.CreateDisplayColorAttr([Gf.Vec3f(0.72, 0.74, 0.76)])
-    material = UsdShade.Material.Define(stage, "/Presentation/GroundMaterial")
-    shader = UsdShade.Shader.Define(stage, "/Presentation/GroundMaterial/Surface")
-    shader.CreateIdAttr("UsdPreviewSurface")
-    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(0.72, 0.74, 0.76))
-    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.95)
-    material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
-    UsdShade.MaterialBindingAPI.Apply(ground.GetPrim()).Bind(material)
+    camera.CreateVerticalApertureAttr(21.6)
+    for name, rotation, intensity in (("Key", (-32, -20, -15), 6), ("Fill", (32, 25, 12), 3)):
+        light = UsdLux.DistantLight.Define(stage, "/world/" + name)
+        light.CreateIntensityAttr(intensity)
+        light.AddRotateXYZOp().Set(Gf.Vec3f(*rotation))
     stage.GetRootLayer().Save()
 
 
@@ -341,7 +354,7 @@ def render(destination=HERE, renderer=None):
 
     destination = Path(destination)
     output = destination / "preview.png"
-    command = ["usdrecord", "--camera", "/Presentation/Camera", "--imageWidth", "1600"]
+    command = ["usdrecord", "--camera", "/world/Camera", "--imageWidth", "1600"]
     if renderer:
         command.extend(["--renderer", renderer])
     subprocess.run(command + [str(destination / "preview.usda"), str(output)], check=True)
@@ -349,7 +362,7 @@ def render(destination=HERE, renderer=None):
         background = Image.new("RGBA", rendered.size, "white")
         background.alpha_composite(rendered)
         preview = background.convert("RGB")
-        preview.save(output)
+        rendered.save(output)
         thumbnail = Image.new("RGB", (256, 256), "white")
         scaled = ImageOps.contain(preview, (256, 256), Image.Resampling.LANCZOS)
         thumbnail.paste(scaled, ((256 - scaled.width) // 2, (256 - scaled.height) // 2))

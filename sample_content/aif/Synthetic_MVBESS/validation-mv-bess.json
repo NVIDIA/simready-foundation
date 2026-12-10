@@ -110,10 +110,11 @@
     "simready-foundation-tier-aif": "2026.10.0"
   },
   "asset_file_sha256": {
-    "asset/.thumbs/256x256/Synthetic_MVBESS.usda.png": "4e456532eb158080b31cef8d837a1d307f5bbb2e2a638d07824b3627552d2d64",
-    "asset/Synthetic_MVBESS.usda": "92d020969edbf114af924521415bd4ce7ade9336325209d3925e734af72d0bdf",
-    "asset/layers/Synthetic_MVBESS_ConnectionPoints.usda": "853ed378899aa26260a15738114bd0e429c124a45eb467c6669105da3116b708",
-    "asset/layers/Synthetic_MVBESS_Geometry.usda": "06409321101ae507ca709550f695147d1ed71f04ec4eb622ab2fea7f43a6b953",
-    "asset/layers/Synthetic_MVBESS_Properties.usda": "40fcc32dc844af597f3609fbc7284638447387d462a2dd52c3d099392fee071d"
+    "asset/.thumbs/256x256/Synthetic_MVBESS.usda.png": "8f1ea087cec2c00a0b4dfd5400efe7738efcc9e5fbfd7337e93c45159358a66d",
+    "asset/Synthetic_MVBESS.usda": "6602f932532c986883daf6982b9f5ef3611400a36f88743671910dc9ac1b88cc",
+    "asset/layers/BatteryEnclosure.usda": "7260fb346e68ab4287ac70afa93c2620dc3bcd248379bfb6d7896f4a5be0ed6b",
+    "asset/layers/Synthetic_MVBESS_ConnectionPoints.usda": "582a42c7bfbe744eb3a698091fd0a40eb1f749698fdb236182eb998f55fef08f",
+    "asset/layers/Synthetic_MVBESS_Geometry.usda": "1e5dee89fc06e2df5f815f8d6fd004334339c2f238634aa5aaf8b4f0caed09cb",
+    "asset/layers/Synthetic_MVBESS_Properties.usda": "0ee19b1e4636bd9d4c47ce51088cc80bdf804e0a69bed13afd5b50c4b026ae64"
   }
 }
