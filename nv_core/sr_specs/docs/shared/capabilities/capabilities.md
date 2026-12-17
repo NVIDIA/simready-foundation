@@ -111,5 +111,12 @@ AIF Core Metadata <CAP200_AifMetadata>
 Connection Points <CAP201_ConnectionPoints>
 AIF Thermal Cooling <CAP202_ThermalCooling>
 AIF Electrical <CAP203_Electrical>
+PCB Component Identity <CAP211_PcbComponentIdentity>
+PCB Component Geometry <CAP212_PcbComponentGeometry>
+PCB Board Geometry <CAP213_PcbBoardGeometry>
+PCB USD Core <CAP214_PcbUsdCore>
+PCB AOI Appearance <CAP215_PcbAoiAppearance>
+PCB Delivery Package <CAP216_PcbDeliveryPackage>
+PCB Assembly <CAP217_PcbAssembly>
 Assembly <../rules_and_reqs/assembly/assembly>
 ```

@@ -13,17 +13,23 @@ import shutil
 import pytest
 from pxr import Sdf, Usd, UsdGeom
 
-from simready.foundation.tier_pcb.capabilities.pcb_aoi.board_geometry.validation import (
-    HoleOccupancyChecker,
+from simready.foundation.tier_pcb.rules_and_reqs.pcb_aoi.board_geometry.validation import (
+    SiteOccupancyChecker,
 )
-from simready.foundation.tier_pcb.capabilities.pcb_aoi.component_geometry.validation import (
+from simready.foundation.tier_pcb.rules_and_reqs.pcb_aoi.component_geometry.validation import (
     PinGeometryChecker,
 )
-from simready.foundation.tier_pcb.capabilities.pcb_aoi.usd_organization.validation import (
+from simready.foundation.tier_pcb.rules_and_reqs.pcb_aoi.usd_organization.validation import (
     PackageManifestChecker,
 )
 
-FIXTURES = Path(__file__).resolve().parents[4] / "sample_content" / "pcb"
+# sample_content/pcb is split by what each profile validates: component/, board/, assembly/.
+SAMPLES = Path(__file__).resolve().parents[4] / "sample_content" / "pcb"
+# The reference assembly: package prototypes describe themselves, placements author placement data.
+REFERENCE = SAMPLES / "assembly"
+# The same board with every component attribute authored on the placement: a conformant assembly
+# (CI.008 is advisory there), and the base the scenarios below mutate.
+FIXTURES = SAMPLES / "placement_authored"
 
 
 def _issues(checker_type, stage):
@@ -43,10 +49,10 @@ def test_unresolved_occupancy_is_one_declared_gap(role, marker):
     site = UsdGeom.Mesh.Define(stage, "/Site").GetPrim()
     _attr(site, "pcba:mesh:role", Sdf.ValueTypeNames.Token, role)
     _attr(site, "pcba:prov:occupied", Sdf.ValueTypeNames.String, marker)
-    issues = _issues(HoleOccupancyChecker, stage)
+    issues = _issues(SiteOccupancyChecker, stage)
     assert len(issues) == 1
     assert issues[0].severity.name == "INFO"
-    assert issues[0].requirement.code.endswith("BG.012")
+    assert issues[0].requirement.code.endswith("BG.015")
     assert "occupied" in issues[0].message
     assert not site.HasAttribute("pcba:board:occupied")
     assert not site.HasAttribute("pcba:board:intentionallyUnpopulated")
@@ -56,7 +62,7 @@ def test_missing_occupancy_without_marker_fails():
     stage = Usd.Stage.CreateInMemory()
     site = UsdGeom.Mesh.Define(stage, "/Site").GetPrim()
     _attr(site, "pcba:mesh:role", Sdf.ValueTypeNames.Token, "board_pad")
-    issues = _issues(HoleOccupancyChecker, stage)
+    issues = _issues(SiteOccupancyChecker, stage)
     assert len(issues) == 1
     assert issues[0].severity.name == "FAILURE"
     assert "occupied" in issues[0].message
@@ -68,7 +74,7 @@ def test_only_known_empty_pads_require_no_stuff_state(role, expected):
     site = UsdGeom.Mesh.Define(stage, "/Site").GetPrim()
     _attr(site, "pcba:mesh:role", Sdf.ValueTypeNames.Token, role)
     _attr(site, "pcba:board:occupied", Sdf.ValueTypeNames.Bool, False)
-    issues = _issues(HoleOccupancyChecker, stage)
+    issues = _issues(SiteOccupancyChecker, stage)
     assert [issue.severity.name for issue in issues] == expected
     if issues:
         assert "intentionallyUnpopulated" in issues[0].message

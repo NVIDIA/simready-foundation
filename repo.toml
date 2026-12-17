@@ -116,6 +116,7 @@ default_suite = [
     "tier_core",
     "tier_aif",
     "tier_newton",
+    "tier_pcb",
 ]
 
 # The all-tier tooling: catalog projection, docs assembly, wheel/tier discovery.
@@ -188,6 +189,22 @@ env_vars = [["SIMREADY_TIERS_ROOT", "${root}/nv_core/tiers"]]
 [[repo_test.suites.tier_aif.venv]]
 path = "${test_root}/_build/venvs/${suite_name}"
 pip_requirements = "${root}/nv_core/tiers/simready_foundation_tier_aif/tests/requirements.txt"
+packman_package_version = "3.12.10+nv3-${platform}"
+
+# The PCB tier's validators and profiles, against editable installs of the PCB and
+# core tier checkouts.
+[repo_test.suites.tier_pcb]
+kind = "pytest"
+discover_path = "${root}/nv_core/tiers/simready_foundation_tier_pcb/tests"
+log_file = "${root}/_testoutput/tier_pcb.xml"
+python_source_path = "${root}/nv_core/tiers/simready_foundation_tier_pcb"
+extra_pytest_args = ["-v"]
+# Locates the tier checkouts from tests/requirements.txt.
+env_vars = [["SIMREADY_TIERS_ROOT", "${root}/nv_core/tiers"]]
+
+[[repo_test.suites.tier_pcb.venv]]
+path = "${test_root}/_build/venvs/${suite_name}"
+pip_requirements = "${root}/nv_core/tiers/simready_foundation_tier_pcb/tests/requirements.txt"
 packman_package_version = "3.12.10+nv3-${platform}"
 
 # Newton-owned runtime-test units, with the same qualified Evaluate/Kit APIs

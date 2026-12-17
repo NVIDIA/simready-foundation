@@ -1,0 +1,20 @@
+{
+  "id": "CAP213_PcbBoardGeometry.1-0-0",
+  "display_name": "PCB Board Geometry",
+  "legacy_identity": {
+    "id": "FET_213_STANDARD",
+    "version": "1.0.0"
+  },
+  "requirements": [
+    "BG.001",
+    "BG.002",
+    "BG.005",
+    "BG.007",
+    "BG.008",
+    "BG.010",
+    "BG.015",
+    "UO.001",
+    "UO.003",
+    "UO.014"
+  ]
+}

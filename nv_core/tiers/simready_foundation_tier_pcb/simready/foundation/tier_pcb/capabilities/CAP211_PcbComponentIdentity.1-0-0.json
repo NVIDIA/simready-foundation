@@ -1,0 +1,16 @@
+{
+  "id": "CAP211_PcbComponentIdentity.1-0-0",
+  "display_name": "PCB Component Identity",
+  "legacy_identity": {
+    "id": "FET_211_STANDARD",
+    "version": "1.0.0"
+  },
+  "requirements": [
+    "CI.002",
+    "CI.003",
+    "CI.004",
+    "CI.005",
+    "CI.006",
+    "CI.008"
+  ]
+}

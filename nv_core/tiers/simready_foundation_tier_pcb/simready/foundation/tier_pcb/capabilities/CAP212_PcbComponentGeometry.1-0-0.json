@@ -1,0 +1,16 @@
+{
+  "id": "CAP212_PcbComponentGeometry.1-0-0",
+  "display_name": "PCB Component Geometry",
+  "legacy_identity": {
+    "id": "FET_212_STANDARD",
+    "version": "1.0.0"
+  },
+  "requirements": [
+    "CG.002",
+    "CG.003",
+    "CG.005",
+    "CG.006",
+    "CG.007",
+    "CG.008"
+  ]
+}

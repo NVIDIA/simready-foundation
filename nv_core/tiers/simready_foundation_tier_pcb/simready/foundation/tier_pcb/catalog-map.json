@@ -1,0 +1,110 @@
+{
+  "schema": "simready-foundations2-catalog-map-v1",
+  "version_encoding": "published semantic version dots become hyphens",
+  "contracts": [
+    {
+      "legacy_id": "FET_211_STANDARD",
+      "legacy_version": "0.1.0",
+      "legacy_page": "FET_211_STANDARD",
+      "kind": "capability",
+      "id": "CAP211_PcbComponentIdentity.0-1-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_211_STANDARD",
+      "legacy_version": "1.0.0",
+      "legacy_page": "FET_211_STANDARD",
+      "kind": "capability",
+      "id": "CAP211_PcbComponentIdentity.1-0-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_212_STANDARD",
+      "legacy_version": "0.1.0",
+      "legacy_page": "FET_212_STANDARD",
+      "kind": "capability",
+      "id": "CAP212_PcbComponentGeometry.0-1-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_212_STANDARD",
+      "legacy_version": "1.0.0",
+      "legacy_page": "FET_212_STANDARD",
+      "kind": "capability",
+      "id": "CAP212_PcbComponentGeometry.1-0-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_213_STANDARD",
+      "legacy_version": "0.1.0",
+      "legacy_page": "FET_213_STANDARD",
+      "kind": "capability",
+      "id": "CAP213_PcbBoardGeometry.0-1-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_213_STANDARD",
+      "legacy_version": "1.0.0",
+      "legacy_page": "FET_213_STANDARD",
+      "kind": "capability",
+      "id": "CAP213_PcbBoardGeometry.1-0-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_214_STANDARD",
+      "legacy_version": "0.1.0",
+      "legacy_page": "FET_214_STANDARD",
+      "kind": "capability",
+      "id": "CAP214_PcbUsdCore.0-1-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_214_STANDARD",
+      "legacy_version": "1.0.0",
+      "legacy_page": "FET_214_STANDARD",
+      "kind": "capability",
+      "id": "CAP214_PcbUsdCore.1-0-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_215_STANDARD",
+      "legacy_version": "0.1.0",
+      "legacy_page": "FET_215_STANDARD",
+      "kind": "capability",
+      "id": "CAP215_PcbAoiAppearance.0-1-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_215_STANDARD",
+      "legacy_version": "1.0.0",
+      "legacy_page": "FET_215_STANDARD",
+      "kind": "capability",
+      "id": "CAP215_PcbAoiAppearance.1-0-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_216_STANDARD",
+      "legacy_version": "0.1.0",
+      "legacy_page": "FET_216_STANDARD",
+      "kind": "capability",
+      "id": "CAP216_PcbDeliveryPackage.0-1-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_216_STANDARD",
+      "legacy_version": "1.0.0",
+      "legacy_page": "FET_216_STANDARD",
+      "kind": "capability",
+      "id": "CAP216_PcbDeliveryPackage.1-0-0",
+      "runtime_tests": []
+    },
+    {
+      "legacy_id": "FET_217_STANDARD",
+      "legacy_version": "1.0.0",
+      "legacy_page": "FET_217_STANDARD",
+      "kind": "capability",
+      "id": "CAP217_PcbAssembly.1-0-0",
+      "runtime_tests": []
+    }
+  ]
+}

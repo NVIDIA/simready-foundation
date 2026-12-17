@@ -1,0 +1,14 @@
+{
+  "id": "CAP216_PcbDeliveryPackage.1-0-0",
+  "display_name": "PCB Delivery Package",
+  "legacy_identity": {
+    "id": "FET_216_STANDARD",
+    "version": "1.0.0"
+  },
+  "requirements": [
+    "UO.012",
+    "UO.013",
+    "UO.015",
+    "UO.016"
+  ]
+}

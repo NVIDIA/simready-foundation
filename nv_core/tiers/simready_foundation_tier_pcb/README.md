@@ -1,8 +1,8 @@
 # simready-foundation-tier-pcb
 
 SimReady Foundation **PCB tier**: the PCB/PCBA AOI validation content as a
-separately publishable tier wheel — capabilities (requirements + validator
-rules), features, and profiles for the **PCB → USD contract**, which defines the
+separately publishable tier wheel — requirements and validator rules, capability contracts, and
+profiles for the **PCB → USD contract**, which defines the
 stage structure, geometry, and `pcba:*` metadata a printed circuit board or a
 populated assembly (PCBA) must carry as a USD asset. The profiles describe assets,
 not pipeline stages: they apply whatever produced the file. The motivating
@@ -10,23 +10,26 @@ consumer is the AOI synthetic-data pipeline.
 
 ## Contents
 
-- `simready/foundation/tier_pcb/capabilities/pcb_aoi/` — the `pcb_aoi`
-  capability tree: requirement markdown plus `validation.py` rule modules for
+- `simready/foundation/tier_pcb/rules_and_reqs/pcb_aoi/` — the `pcb_aoi`
+  requirement tree: requirement markdown plus `validation.py` rule modules for
   board geometry (`BG.*`), component geometry (`CG.*`), component identity
   (`CI.*`), and USD organization (`UO.*`).
-- `simready/foundation/tier_pcb/features/` — six features cut along the export workflow:
-  `FET_211_STANDARD` (component identity), `FET_212_STANDARD` (component geometry),
-  `FET_213_STANDARD` (board geometry), `FET_214_STANDARD` (USD core), `FET_215_STANDARD`
-  (AOI appearance), `FET_216_STANDARD` (delivery package).
-- `simready/foundation/tier_pcb/profiles/` — two profiles: `PCB-Assembly` (a populated
-  circuit board assembly; all six features) and `PCB-Board` (the board on its own: the four
-  features that do not concern placed components).
+- `simready/foundation/tier_pcb/capabilities/` — seven Foundations 2 capability contracts, cut by
+  entity, one JSON plus one page per contract: `CAP211_PcbComponentIdentity`,
+  `CAP212_PcbComponentGeometry`, `CAP213_PcbBoardGeometry`, `CAP214_PcbUsdCore`,
+  `CAP215_PcbAoiAppearance`, `CAP216_PcbDeliveryPackage` and `CAP217_PcbAssembly`.
+  None has a runtime test, so none is a feature and the tier ships no `features/` directory.
+- `simready/foundation/tier_pcb/catalog-map.json` — maps each contract to its Foundations 1 style ID
+  (`FET_211_STANDARD` … `FET_217_STANDARD`).
+- `simready/foundation/tier_pcb/profiles/` — three profiles: `PCB-Assembly` (a populated circuit
+  board assembly), `PCB-Board` (the board on its own) and `PCB-Component` (one component package
+  file, before it is placed).
 
 ## Usage
 
-This tier requires a **tier-aware `simready-validate` (2026.8 or later)** together with
-`usd-validation-nvidia` 1.21 or later and Python 3.10–3.12; earlier `simready-validate` releases
-either cannot discover tiers or (2026.7.1) hard-pin `usd-validation-nvidia` 1.20.0. Install the
+This tier uses the Foundations 2 contract layout. It requires the **2026.10 generation of
+`simready-validate`** together with `usd-validation-nvidia` 1.21 or later and Python 3.11–3.14;
+earlier `simready-validate` releases cannot load the dotted contract catalogs. Install the
 validator with the repository's root `requirements.txt`, which resolves a compatible build, then
 build and install the tier wheels:
 
@@ -34,7 +37,7 @@ build and install the tier wheels:
 python -m pip install -r requirements.txt
 python nv_core/tiers/_tooling/build_tiers.py
 python -m pip install nv_core/tiers/_build/dist/simready_foundation_tier_core-*.whl nv_core/tiers/_build/dist/simready_foundation_tier_pcb-*.whl
-simready-validate --profile PCB-Assembly --version 0.1.0 board.usda -v
+simready-validate --profile PCB-Assembly --version 1.0.0 board.usda -v
 ```
 
 Run these commands from the Foundation repository root in your virtual environment. Building
@@ -45,19 +48,48 @@ published to a package index.
 
 Discovery is via the standard tier entry points (`usd_validation_nvidia` and
 `simready.tier`); no path flags are required once the wheel is installed.
-Select `--profile PCB-Assembly --version 0.1.0` explicitly unless the asset has
+Select `--profile PCB-Assembly --version 1.0.0` explicitly unless the asset has
 `customLayerData.SimReady_Metadata.validation` profile metadata. The CLI does not
 infer this profile from `pcba:*` attributes.
 
-## Contract and reporting scope
+## Version and reporting scope
 
-The current wheel `0.1.0a1` and profiles `PCB-Assembly@0.1.0` and `PCB-Board@0.1.0`
-implement the **PCB to USD input contract v1.0.2**. The contract document and its reference
-validator are published with the contract release; this tier is the SimReady packaging of that
-validator. Wheel, profile and contract carry independent version numbers — the contract's
-version is not the `--version` argument.
+The tier publishes two profile versions side by side. `1.0.0` is the current one: seven capability
+contracts at `1-0-0` and 41 requirements, each backed by a validator. `0.1.0` is the original cut
+and is kept unchanged (see below). The `1-0-0` contracts separate the concerns of a component, a
+board and an assembly, so that each can be validated on its own:
 
-`simready-validate` (checked through 2026.8.0rc3) returns blocking and non-blocking failures but
+| Profile | Validates | Capability contracts |
+|---|---|---|
+| `PCB-Component` | one component package file | `CAP211`, `CAP212`, `CAP214`, `CAP215`, `CAP216` |
+| `PCB-Board` | the board, with or without components | `CAP213`, `CAP214`, `CAP215`, `CAP216` |
+| `PCB-Assembly` | the populated board | all seven, including `CAP217_PcbAssembly` |
+
+`CAP217_PcbAssembly` holds the rules that connect a board and its components: refdes uniqueness,
+placement, the component registry, barrels, pin-to-pad association and pad-at-pin geometry.
+
+**Rules and the input contract.** The validator rules implement the **PCB to USD input contract
+v1.1.0**. The contract document and its reference validator are published with the contract
+release. Wheel, profile and contract carry independent version numbers — the contract's version
+is not the `--version` argument. The tier differs from the input contract in two ways:
+
+- How the rules are grouped into capabilities and profiles is the tier's own.
+- Four requirement codes are defined by the tier. `CI.008` requires a package prototype to describe
+  itself, which is what makes `PCB-Component` possible. `BG.015`, `BG.016` and `BG.017` carry the
+  input contract's `BG.012` split by entity (site occupancy, joint association, pad geometry
+  agreement). `BG.012` itself stays registered for the `0-1-0` contracts; the checks are the same,
+  reported under the one code.
+
+**Version 0.1.0.** `PCB-Assembly` and `PCB-Board` also resolve at `0.1.0`: six capability contracts
+(`CAP211`–`CAP216` at `0-1-0`), 38 requirements, with site occupancy and association under the single
+code `BG.012`. Old and new rules are registered side by side, so an asset can be validated against
+either version; `0.1.0` has no `PCB-Component` profile, no `CAP217_PcbAssembly` and no `CI.008`.
+A board that passes `PCB-Assembly` `0.1.0` passes `1.0.0`. The checkers are shared by both
+versions and follow input contract 1.1.0, so `UO.012` checks a shader's `info:mdl:sourceAsset`
+under either: a material using an unbundled MDL module that is not a renderer-provided core module
+fails.
+
+`simready-validate` (checked through 2026.8.0rc3; not re-checked on 2026.10.0) returns blocking and non-blocking failures but
 filters out INFO declared gaps and WARNING advisories. A PASS therefore means no
 reported failure; it does not prove that no declared gaps remain. The contract's
 reference validator reports all three buckets (failures, declared gaps, warnings)
@@ -74,29 +106,36 @@ python -m pytest nv_core/tiers/simready_foundation_tier_pcb/tests/ -q
 python build_docs.py
 ```
 
-The USD fixtures live in `sample_content/pcb/` at the repo root (shared sample content, not
-under the tier) and are tracked with Git LFS. Run `git lfs pull` if a fixture starts
+The tests read their samples from `sample_content/pcb/` at the repository root, so they run from a
+checkout. The USD files are tracked with Git LFS. Run `git lfs pull` if one starts
 with `version https://git-lfs.github.com/spec/v1` instead of `#usda 1.0`.
-The fixtures carry no renderable geometry: they illustrate the metadata contract and are not a
-render or runtime acceptance test. Every test works on a scratch copy; the fixtures are never
+The boards carry no renderable geometry: they illustrate the metadata contract and are not a
+render or runtime acceptance test. Every test works on a scratch copy; the sample content is never
 modified.
 
-- `sample_content/pcb/board_min.usda` — the conformant reference board. Validated through the
-  `PCB-Assembly` profile (expected: PASS, zero blocking issues) and used as the base for every
-  mutation: the negative matrix (expected: exactly the rule for the mutated requirement fires, at
-  the stated severity) and the composition scenarios (expected: the named rule fires, or the panel
-  passes).
-- `sample_content/pcb/board_bad_role.usda` — `board_min` with one pad role set to `board_bogus`. Validated
-  through the profile (expected: FAIL with exactly one UO.009).
-- `sample_content/pcb/protos/QFN8.usda`, `sample_content/pcb/protos/HDR2.usda` — the component prototypes `board_min`
-  references; the board does not compose without them. Not validated on their own. Mutated by the
-  negative cases whose attribute lives on a pin or body inside the prototype (CG.002, CG.007,
-  CG.012).
+The samples are split by what each profile validates (see `sample_content/pcb/README.md`):
+
+- `sample_content/pcb/component/QFN8.usda`, `HDR2.usda` — two package files that describe
+  themselves (`CI.008`). Each passes `PCB-Component` on its own.
+- `sample_content/pcb/board/board_bare.usda` — a board with no components placed. It passes
+  `PCB-Board` and fails `PCB-Assembly`.
+- `sample_content/pcb/assembly/board_min.usda` — the conformant reference assembly. It references
+  the same two packages from `assembly/protos/`, and its placements author only placement data. It
+  passes `PCB-Assembly` and `PCB-Board`.
+- `sample_content/pcb/placement_authored/board_min.usda` — the same assembly with every component
+  attribute authored on the placement. It is a conformant assembly (`CI.008` is advisory there) and
+  the base for every mutation: the negative matrix (expected: exactly the rule for the mutated
+  requirement fires, at the stated severity) and the composition scenarios (expected: the named rule
+  fires, or the panel passes). Its prototypes fail `PCB-Component` on `CI.008`, by design.
+- `sample_content/pcb/placement_authored/board_bad_role.usda` — that board with one pad role set to
+  `board_bogus`. Validated through the profile (expected: FAIL with exactly one UO.009).
 
 The suite covers: tier registration and entry-point discovery, with every requirement code of
-the six features backed by a registered checker and each of the 38 codes in exactly one feature;
+every capability contract backed by a registered checker and each of the 41 codes in exactly one
+contract, the `catalog-map.json` entries, and profile resolution through the Foundations 2 catalog;
 profile validation of the bundled conformant board and a planted-defect board under
-`PCB-Assembly`, and of a bare board under `PCB-Board`; a negative matrix that applies one deliberate
+`PCB-Assembly`, of a bare board under `PCB-Board`, and of a package file under `PCB-Component`, with the
+conformant board also checked at every published version; a negative matrix that applies one deliberate
 violation at a time to a scratch copy of the conformant board and asserts that exactly the rule for
 that code reports it at the stated severity (every registered code has at least one case, so a rule
 added without one fails the suite); direct rule tests for the declared-gap

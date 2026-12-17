@@ -42,6 +42,9 @@ differ between profile versions.
 | Open-Taxonomy-SUNRGBD | 0.1.0 | Semantic labels constrained to the SUN RGB-D vocabulary | FET011_SemanticLabels, CAP000_Core, CAP044_SunRgbdLabels |
 | Open-Taxonomy-ImageNet1K | 0.1.0 | Semantic labels constrained to the ImageNet-1K vocabulary | FET011_SemanticLabels, CAP000_Core, CAP045_ImageNet1kLabels |
 | Asset-Optimization | 1.0.0, 1.1.0 | Isaac tier structural optimization checks | CAP102_RigidBodyCollapse.Isaac, CAP103_VisualMeshMerge.Isaac, CAP104_RenderCollisionSeparation.Isaac, CAP105_MaterialXRemoval.Isaac |
+| PCB-Assembly | 0.1.0, 1.0.0 | A populated circuit board assembly (PCBA) as a USD asset: component identity and geometry, board geometry, USD core, AOI appearance and delivery package; 1.0.0 adds the assembly capability that ties placed components to the board | CAP211_PcbComponentIdentity, CAP212_PcbComponentGeometry, CAP213_PcbBoardGeometry, CAP214_PcbUsdCore, CAP215_PcbAoiAppearance, CAP216_PcbDeliveryPackage, CAP217_PcbAssembly |
+| PCB-Board | 0.1.0, 1.0.0 | A circuit board as a USD asset on its own (a bare board is validated with it; a populated board also passes): board geometry, USD core, AOI appearance and delivery package | CAP213_PcbBoardGeometry, CAP214_PcbUsdCore, CAP215_PcbAoiAppearance, CAP216_PcbDeliveryPackage |
+| PCB-Component | 1.0.0 | A component package as a USD asset on its own: component identity and geometry, USD core, AOI appearance and delivery package | CAP211_PcbComponentIdentity, CAP212_PcbComponentGeometry, CAP214_PcbUsdCore, CAP215_PcbAoiAppearance, CAP216_PcbDeliveryPackage |
 
 The packaging profiles validate a package folder and its sidecar JSON files
 rather than the contents of a USD stage.
@@ -68,4 +71,7 @@ Open Taxonomy PASCAL VOC <open-taxonomy-pascal_voc>
 Open Taxonomy SUN RGB-D <open-taxonomy-sunrgbd>
 Open Taxonomy ImageNet-1K <open-taxonomy-imagenet_1k>
 AIF Entity <aif-entity>
+PCB Assembly <pcb_assembly>
+PCB Board <pcb_board>
+PCB Component <pcb_component>
 ```

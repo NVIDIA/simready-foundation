@@ -1,0 +1,11 @@
+# PCB Component profile: one component package file on its own, validated before it is placed
+# on any board. The package prototype describes itself (CI.008).
+[PCB-Component]
+"1.0.0" = {features = [
+], capabilities = [
+    {selector = "CAP211_PcbComponentIdentity.1-0-0"},
+    {selector = "CAP212_PcbComponentGeometry.1-0-0"},
+    {selector = "CAP214_PcbUsdCore.1-0-0"},
+    {selector = "CAP215_PcbAoiAppearance.1-0-0"},
+    {selector = "CAP216_PcbDeliveryPackage.1-0-0"},
+]}

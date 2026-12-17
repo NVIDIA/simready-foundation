@@ -23,7 +23,7 @@ not loading. A bare board derived from ``board_min`` (every component removed) m
 ``PCB-Board`` and fail ``PCB-Assembly``, proving the board-level profile is a real subset.
 
 Requires an installed ``simready-foundation-tier-pcb`` wheel plus
-``simready-validate`` (tier-aware, >= 2026.7) and ``pxr``.
+``simready-validate`` (Foundations 2 aware, >= 2026.10) and ``pxr``.
 """
 
 from __future__ import annotations
@@ -36,9 +36,15 @@ import pytest
 from pxr import Usd, UsdGeom, UsdShade
 import simready.validate as sv
 from usd_validation_nvidia import RequirementsRegistry
-from simready.foundation.tier_pcb.capabilities.pcb_aoi import _contract as C
+from simready.foundation.tier_pcb.rules_and_reqs.pcb_aoi import _contract as C
 
-FIXTURES = Path(__file__).resolve().parents[4] / "sample_content" / "pcb"
+# sample_content/pcb is split by what each profile validates: component/, board/, assembly/.
+SAMPLES = Path(__file__).resolve().parents[4] / "sample_content" / "pcb"
+# The reference assembly: package prototypes describe themselves, placements author placement data.
+REFERENCE = SAMPLES / "assembly"
+# The same board with every component attribute authored on the placement: a conformant assembly
+# (CI.008 is advisory there), and the base the scenarios below mutate.
+FIXTURES = SAMPLES / "placement_authored"
 
 
 @pytest.mark.parametrize("starts_strong", [False, True])
@@ -134,7 +140,8 @@ def test_bad_pin_association_survives_shared_board_library(tmp_path, include_lib
     }
     result = _validate(asset)
     assert result is not None and result.features_summary
-    assert any("BG.012" in issue.message and "99" in issue.message for issue in result.issues)
+    assert any("BG.016" in issue.message and "99" in issue.message for issue in result.issues), [
+        issue.message for issue in result.issues]
 
 
 @pytest.mark.parametrize(
@@ -174,15 +181,21 @@ def test_role_material_uses_effective_instance_binding(tmp_path, binding_strengt
 @pytest.fixture(scope="module", autouse=True)
 def _initialize_tiers():
     # Empty paths trigger entry-point (tier) discovery.
-    sv.initialize([], [], [])
+    sv.destroy()
+    sv.initialize(rules_and_requirements_paths=[], features_paths=[], profiles_paths=[])
+    yield
+    sv.destroy()
 
 
-def _validate(asset: Path, profile_id: str = "PCB-Assembly"):
+PROFILE_VERSION = "1.0.0"
+
+
+def _validate(asset: Path, profile_id: str = "PCB-Assembly", version: str = PROFILE_VERSION):
     return sv.validate_asset(
         sv.AssetValidationConfig(
             asset_path=str(asset),
             profile_id=profile_id,
-            profile_version="0.1.0",
+            profile_version=version,
         )
     )
 
@@ -207,14 +220,107 @@ def _bare_board(tmp_path: Path) -> Path:
     return asset
 
 
-BOARD_BASE_FEATURES = {"FET_213_STANDARD", "FET_214_STANDARD", "FET_215_STANDARD", "FET_216_STANDARD"}
-ALL_FEATURES = BOARD_BASE_FEATURES | {"FET_211_STANDARD", "FET_212_STANDARD"}
+# The capability contracts each profile version selects. The validator reports them under
+# ``features_summary`` keyed by dotted contract ID, which carries the contract version.
+_NAMES = {
+    211: "PcbComponentIdentity", 212: "PcbComponentGeometry", 213: "PcbBoardGeometry", 214: "PcbUsdCore",
+    215: "PcbAoiAppearance", 216: "PcbDeliveryPackage", 217: "PcbAssembly",
+}
+
+
+def _contracts(version: str, numbers) -> set[str]:
+    return {f"CAP{n}_{_NAMES[n]}.{version.replace('.', '-')}" for n in numbers}
+
+
+# The board on its own, the populated board, and one component package.
+BOARD_BASE_CONTRACTS = _contracts(PROFILE_VERSION, range(213, 217))
+ALL_CONTRACTS = _contracts(PROFILE_VERSION, range(211, 218))
+COMPONENT_CONTRACTS = _contracts(PROFILE_VERSION, (211, 212, 214, 215, 216))
+# 0.1.0 stays published next to 1.0.0: six capabilities, site occupancy under BG.012.
+OLD_VERSION = "0.1.0"
+OLD_CONTRACTS = {"PCB-Assembly": _contracts(OLD_VERSION, range(211, 217)), "PCB-Board": _contracts(OLD_VERSION, range(213, 217))}
+
+
+@pytest.mark.parametrize("profile_id", sorted(OLD_CONTRACTS))
+@pytest.mark.parametrize("sample", ["reference", "placement_authored"])
+def test_boards_pass_the_0_1_0_profiles(profile_id, sample):
+    board = (REFERENCE if sample == "reference" else FIXTURES) / "board_min.usda"
+    result = _validate(board, profile_id, OLD_VERSION)
+    assert result is not None, f"profile {profile_id} {OLD_VERSION} not found"
+    assert set(result.features_summary) == OLD_CONTRACTS[profile_id]
+    assert all(f["passed"] for f in result.features_summary.values())
+    assert not result.issues, [i.message for i in result.issues[:3]]
+
+
+def test_bad_association_is_reported_under_the_code_of_each_version(tmp_path):
+    """The same defect, validated against both versions: BG.012 at 0.1.0, BG.016 at 1.0.0."""
+    shutil.copytree(FIXTURES, tmp_path / "pkg")
+    asset = tmp_path / "pkg" / "board_min.usda"
+    stage = Usd.Stage.Open(str(asset))
+    stage.GetPrimAtPath("/Board/Layers/Top/Copper/pad_U7_1").GetAttribute("pcba:board:componentPinNumber").Set("99")
+    stage.GetRootLayer().Save()
+    del stage
+    for version, code in ((OLD_VERSION, "BG.012"), (PROFILE_VERSION, "BG.016")):
+        result = _validate(asset, "PCB-Assembly", version)
+        assert result is not None
+        codes = {".".join(str(i.requirement.code).rsplit(".", 2)[-2:]) for i in result.issues}
+        assert codes == {code}, (version, codes)
+
+
+def test_component_profile_has_no_0_1_0():
+    assert _validate(SAMPLES / "component" / "QFN8.usda", "PCB-Component", OLD_VERSION) is None
+
+
+@pytest.mark.parametrize("profile_id,expected", [("PCB-Assembly", ALL_CONTRACTS), ("PCB-Board", BOARD_BASE_CONTRACTS)])
+def test_reference_board_passes(profile_id, expected):
+    result = _validate(REFERENCE / "board_min.usda", profile_id)
+    assert result is not None, f"profile {profile_id} {PROFILE_VERSION} not found"
+    assert set(result.features_summary) == expected
+    assert all(f["passed"] for f in result.features_summary.values())
+    assert not result.issues, [i.message for i in result.issues[:3]]
+
+
+@pytest.mark.parametrize("package", ["QFN8.usda", "HDR2.usda"])
+def test_component_samples_are_the_packages_the_assembly_places(package):
+    """component/ holds the same package files the assembly sample carries in its protos/ folder."""
+    assert (SAMPLES / "component" / package).read_bytes() == (REFERENCE / "protos" / package).read_bytes()
+
+
+@pytest.mark.parametrize("version", [OLD_VERSION, PROFILE_VERSION])
+def test_bare_board_sample_passes_pcb_board(version):
+    result = _validate(SAMPLES / "board" / "board_bare.usda", "PCB-Board", version)
+    assert result is not None, f"profile PCB-Board {version} not found"
+    assert all(f["passed"] for f in result.features_summary.values())
+    assert not result.issues, [i.message for i in result.issues[:3]]
+
+
+def test_bare_board_sample_fails_pcb_assembly():
+    """A board with nothing placed is not an assembly: it has no components (CI.001)."""
+    result = _validate(SAMPLES / "board" / "board_bare.usda", "PCB-Assembly")
+    assert result is not None
+    assert result.issues
+
+
+@pytest.mark.parametrize("package", ["QFN8.usda", "HDR2.usda"])
+def test_reference_package_passes_component(package):
+    result = _validate(SAMPLES / "component" / package, "PCB-Component")
+    assert result is not None, f"profile PCB-Component {PROFILE_VERSION} not found"
+    assert set(result.features_summary) == COMPONENT_CONTRACTS
+    assert not result.issues, [i.message for i in result.issues[:3]]
+
+
+def test_package_that_does_not_describe_itself_fails_component():
+    result = _validate(FIXTURES / "protos" / "QFN8.usda", "PCB-Component")
+    assert result is not None
+    codes = {str(i.requirement.code).rsplit(".", 2)[-2] + "." + str(i.requirement.code).rsplit(".", 1)[-1]
+             for i in result.issues}
+    assert codes == {"CI.008"}, codes
 
 
 def test_bare_board_passes_pcb_board_profile(tmp_path):
     result = _validate(_bare_board(tmp_path), "PCB-Board")
-    assert result is not None, "profile PCB-Board 0.1.0 not found"
-    assert set(result.features_summary) == BOARD_BASE_FEATURES
+    assert result is not None, f"profile PCB-Board {PROFILE_VERSION} not found"
+    assert set(result.features_summary) == BOARD_BASE_CONTRACTS
     assert all(f["passed"] for f in result.features_summary.values())
     assert not result.issues, f"bare board reported issues: {result.issues[:3]}"
 
@@ -228,22 +334,24 @@ def test_bare_board_fails_populated_profile(tmp_path):
 
 def test_populated_board_also_passes_pcb_board_profile():
     result = _validate(FIXTURES / "board_min.usda", "PCB-Board")
-    assert result is not None, "profile PCB-Board 0.1.0 not found"
-    assert set(result.features_summary) == BOARD_BASE_FEATURES
+    assert result is not None, f"profile PCB-Board {PROFILE_VERSION} not found"
+    assert set(result.features_summary) == BOARD_BASE_CONTRACTS
     assert not result.issues, f"populated board failed the board-only profile: {result.issues[:3]}"
 
 
-def test_conformant_board_passes():
+def test_placement_authored_board_passes():
+    """Intrinsic attributes authored on the placements: CI.008 is only an advisory in an assembly."""
     result = _validate(FIXTURES / "board_min.usda")
-    assert result is not None, "profile PCB-Assembly 0.1.0 not found"
-    assert set(result.features_summary) == ALL_FEATURES
+    assert result is not None, f"profile PCB-Assembly {PROFILE_VERSION} not found"
+    assert set(result.features_summary) == ALL_CONTRACTS
     assert all(f["passed"] for f in result.features_summary.values())
     assert not result.issues, f"conformant board reported issues: {result.issues[:3]}"
+    assert not result.issues, f"{profile_id} {version} reported issues: {result.issues[:3]}"
 
 
 def test_planted_defect_fails_with_uo009():
     result = _validate(FIXTURES / "board_bad_role.usda")
-    assert result is not None, "profile PCB-Assembly 0.1.0 not found"
+    assert result is not None, f"profile PCB-Assembly {PROFILE_VERSION} not found"
     assert result.issues, "planted bad-role defect produced no issues"
     messages = " | ".join(str(i.message) for i in result.issues)
     assert "UO.009" in messages, f"expected UO.009 in: {messages[:400]}"

@@ -22,6 +22,7 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade
 
 BOARD_FILE = "board_min.usda"
 PROTOS_DIR = "protos"
+QFN8_FILE = "protos/QFN8.usda"   # a package prototype opened on its own (CI.008)
 
 # Prim paths in the sample.
 BOARD = "/Board"
@@ -171,6 +172,28 @@ def _bind_copper_to_silkscreen(c: Ctx) -> None:
     assert UsdShade.MaterialBindingAPI.Apply(c.prim(TOP_COPPER)).Bind(material)
 
 
+def _mdl_material(module: str, preview_fallback: bool, bundle: bool = False) -> Callable[[Ctx], None]:
+    """An unbound material whose MDL shader names `module`. With `preview_fallback` the material also
+    connects a UsdPreviewSurface to its universal outputs:surface (the §4 carve-out's condition). With
+    `bundle` a stub module file is written into the package so the path resolves (tier 1)."""
+    def apply(c: Ctx):
+        if bundle:
+            target = c.root / module
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("mdl 1.7;\n", encoding="utf-8")
+        material = UsdShade.Material.Define(c.stage, "/Board/Looks/Carrier")
+        mdl = UsdShade.Shader.Define(c.stage, "/Board/Looks/Carrier/MdlShader")
+        mdl.CreateImplementationSourceAttr(UsdShade.Tokens.sourceAsset)
+        assert mdl.SetSourceAsset(Sdf.AssetPath(module), "mdl")
+        assert mdl.SetSourceAssetSubIdentifier("OmniPBR", "mdl")
+        material.CreateSurfaceOutput("mdl").ConnectToSource(mdl.CreateOutput("out", TOK))
+        if preview_fallback:
+            pbr = UsdShade.Shader.Define(c.stage, "/Board/Looks/Carrier/PBRShader")
+            pbr.CreateIdAttr("UsdPreviewSurface")
+            material.CreateSurfaceOutput().ConnectToSource(pbr.CreateOutput("surface", TOK))
+    return apply
+
+
 STR = Sdf.ValueTypeNames.String
 TOK = Sdf.ValueTypeNames.Token
 BOOL = Sdf.ValueTypeNames.Bool
@@ -214,12 +237,13 @@ _THT_PAD_ON_PIN_2 = many(
 
 @dataclass(frozen=True)
 class Case:
-    code: str                          # requirement code, bare (`BG.012`)
+    code: str                          # requirement code, bare (`BG.016`)
     name: str                          # which branch of the rule this exercises
     severity: str                      # FAILURE | WARNING | INFO
     mutate: Callable[[Ctx], None]      # applied to the scratch copy before validation
     contains: str                      # fragment of the expected issue message
     filename: Optional[str] = None     # open the board under this name instead of BOARD_FILE
+    asset: Optional[str] = None        # validate this file (relative to the scratch copy) instead of the board
 
     @property
     def id(self) -> str:
@@ -339,29 +363,45 @@ CASES = [
          many(rm(PASTE_U7_1, "pcba:board:solderLayer"), rm(TOP, "pcba:layer:side")), "no derivable layer side"),
     Case("BG.010", "barrel_without_hole_data", FAILURE,
          rm(BARREL_J1_2, "pcba:board:holeRadiusMm"), "missing pcba:board:holeCenterMm"),
-    Case("BG.012", "site_names_pin_the_component_lacks", FAILURE,
-         setv(PAD_U7_1, "pcba:board:componentPinNumber", "9"), "has no such pin"),
+    # BG.012 is the 0.1.0 code: every pass under one code. One case per pass; the branches are
+    # exercised under BG.015 / BG.016 / BG.017 below.
     Case("BG.012", "site_occupancy_missing", FAILURE,
          rm(PAD_U7_1, "pcba:board:occupied"), "missing pcba:board:occupied"),
-    Case("BG.012", "site_occupancy_declared_gap", INFO,
-         many(rm(PAD_U7_1, "pcba:board:occupied"), gap(PAD_U7_1, "occupied")), "declared gap"),
-    Case("BG.012", "occupied_site_without_refdes", FAILURE,
-         rm(PAD_U7_1, "pcba:board:refdes"), "has no pcba:board:refdes"),
-    Case("BG.012", "occupied_site_without_pin_number", FAILURE,
-         rm(PAD_U7_1, "pcba:board:componentPinNumber"), "missing pcba:board:componentPinNumber"),
-    Case("BG.012", "board_prim_uses_legacy_pin_number", WARNING,
-         many(rm(PAD_U7_1, "pcba:board:componentPinNumber"),
-              setv(PAD_U7_1, "pcba:pin:number", "1", STR)), "uses legacy 'pcba:pin:number'"),
-    Case("BG.012", "rel_and_refdes_disagree", FAILURE,
-         setv(PAD_U7_1, "pcba:board:refdes", "J1"), "they must agree"),
-    Case("BG.012", "unoccupied_pad_without_no_stuff_flag", FAILURE,
-         rm(PAD_R99_1, "pcba:board:intentionallyUnpopulated"), "does not declare pcba:board:intentionallyUnpopulated"),
+    Case("BG.012", "site_names_pin_the_component_lacks", FAILURE,
+         setv(PAD_U7_1, "pcba:board:componentPinNumber", "9"), "has no such pin"),
     Case("BG.012", "two_pads_claim_one_joint_on_one_side", FAILURE,
          setv(PAD_U7_2, "pcba:board:componentPinNumber", "1"), "2 board_pad on the top side claim U7 pin '1'"),
-    Case("BG.012", "solderable_pin_with_no_site", WARNING,
-         rm_prim(PAD_U7_8), "pin '8' is claimed by no board_pad"),
     Case("BG.012", "surface_mount_pad_sits_on_a_different_pin", FAILURE,
          _SMT_PAD_ON_PIN_2, "claims U7 pin '1'"),
+    Case("BG.016", "site_names_pin_the_component_lacks", FAILURE,
+         setv(PAD_U7_1, "pcba:board:componentPinNumber", "9"), "has no such pin"),
+    Case("BG.015", "site_occupancy_missing", FAILURE,
+         rm(PAD_U7_1, "pcba:board:occupied"), "missing pcba:board:occupied"),
+    Case("BG.015", "site_occupancy_declared_gap", INFO,
+         many(rm(PAD_U7_1, "pcba:board:occupied"), gap(PAD_U7_1, "occupied")), "declared gap"),
+    Case("BG.015", "occupied_site_without_refdes", FAILURE,
+         rm(PAD_U7_1, "pcba:board:refdes"), "has no pcba:board:refdes"),
+    Case("BG.015", "occupied_site_without_pin_number", FAILURE,
+         rm(PAD_U7_1, "pcba:board:componentPinNumber"), "missing pcba:board:componentPinNumber"),
+    Case("BG.015", "board_prim_uses_legacy_pin_number", WARNING,
+         many(rm(PAD_U7_1, "pcba:board:componentPinNumber"),
+              setv(PAD_U7_1, "pcba:pin:number", "1", STR)), "uses legacy 'pcba:pin:number'"),
+    Case("BG.015", "rel_and_refdes_disagree", FAILURE,
+         setv(PAD_U7_1, "pcba:board:refdes", "J1"), "they must agree"),
+    Case("BG.015", "unoccupied_pad_without_no_stuff_flag", FAILURE,
+         rm(PAD_R99_1, "pcba:board:intentionallyUnpopulated"), "does not declare pcba:board:intentionallyUnpopulated"),
+    Case("BG.016", "two_pads_claim_one_joint_on_one_side", FAILURE,
+         setv(PAD_U7_2, "pcba:board:componentPinNumber", "1"), "2 board_pad on the top side claim U7 pin '1'"),
+    Case("BG.016", "solderable_pin_with_no_site", WARNING,
+         rm_prim(PAD_U7_8), "pin '8' is claimed by no board_pad"),
+    Case("BG.017", "surface_mount_pad_sits_on_a_different_pin", FAILURE,
+         _SMT_PAD_ON_PIN_2, "claims U7 pin '1'"),
+
+    # ---- Package self-description ------------------------------------------------------
+    Case("CI.008", "standalone_package_without_self_description", FAILURE,
+         lambda c: None, "must carry pcba:component:processClass", asset=QFN8_FILE),
+    Case("CI.008", "assembly_authors_intrinsics_on_the_placement", WARNING,
+         lambda c: None, "on the placement"),
 
     # ---- USD organization ---------------------------------------------------------------------
     Case("UO.001", "no_board_root_metadata", FAILURE,
@@ -391,6 +431,14 @@ CASES = [
          rm(MECH_BODY, "material:binding"), "has no bound material"),
     Case("UO.012", "reference_does_not_resolve", FAILURE, _reference_missing_file, "unresolved composition"),
     Case("UO.012", "reference_uses_absolute_path", FAILURE, _reference_absolute_path, "absolute reference assetPath"),
+    Case("CG.007", "pin_shape_declared_empty", FAILURE,
+         proto_set("QFN8", P_PIN_1, "pcba:pin:shape", "", STR), "pcba:pin:shape is declared but empty"),
+    Case("UO.012", "core_mdl_module_is_advisory", WARNING,
+         _mdl_material("OmniPBR.mdl", preview_fallback=True), "renderer-provided MDL module"),
+    Case("UO.012", "core_mdl_module_without_preview_fallback", FAILURE,
+         _mdl_material("OmniPBR.mdl", preview_fallback=False), "no UsdPreviewSurface fallback"),
+    Case("UO.012", "external_mdl_module_not_bundled", FAILURE,
+         _mdl_material("VendorMaterials.mdl", preview_fallback=True), "external MDL module"),
     Case("UO.013", "package_manifest_missing", WARNING,
          rm(BOARD, "pcba:board:packageManifest"), "does not declare pcba:board:packageManifest"),
     Case("UO.013", "package_manifest_declared_gap", INFO,
@@ -429,11 +477,13 @@ class SilentCase:
 
 
 SILENT_CASES = [
+    SilentCase("UO.012", "bundled_mdl_module_is_tier_one",
+               _mdl_material("looks/Custom.mdl", preview_fallback=False, bundle=True)),
     # A non-solderable, non-press-fit pin is a locating peg, not a joint: no barrel is owed.
     SilentCase("BG.003", "non_solderable_peg_needs_no_barrel",
                many(proto_set("HDR2", P_PIN_2, "pcba:pin:solderable", False), rm_prim(BARREL_J1_2))),
     # Geometry agreement is a surface-mount check; a through-hole lead's extent centroid is not its joint.
-    SilentCase("BG.012", "through_hole_pad_geometry_not_checked", _THT_PAD_ON_PIN_2),
     # A pad overlapping its named pin is at that pin even when a shared-land neighbour is nearer.
-    SilentCase("BG.012", "pad_overlapping_its_pin_beside_a_shared_land", _SMT_PAD_ON_SHARED_LAND),
+    SilentCase("BG.017", "through_hole_pad_geometry_not_checked", _THT_PAD_ON_PIN_2),
+    SilentCase("BG.017", "pad_overlapping_its_pin_beside_a_shared_land", _SMT_PAD_ON_SHARED_LAND),
 ]

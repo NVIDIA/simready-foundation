@@ -15,16 +15,20 @@
 
 [project]
 name = "simready-foundation-tier-pcb"
-version = "0.1.0a1"
-description = "SimReady Foundation PCB tier: the PCB/PCBA AOI capabilities, features, profiles, and validators for the PCB-to-USD input contract"
+version = "0.2.0a1"
+description = "SimReady Foundation PCB tier: the PCB/PCBA AOI rules_and_reqs, capabilities, profiles, and validators for the PCB-to-USD input contract"
 authors = [
     {name = "NVIDIA"},
 ]
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.11,<3.15"
 dependencies = [
     "usd-validation-nvidia>=1.21.0",
-    "simready-foundation-tier-core",
+    # The PCB profiles select only this tier's capabilities. Core is required for
+    # the Foundations 2 contract loader (simready.foundation.contracts).
+    "simready-foundation-tier-core>=2026.9.0.dev1",
 ]
 
 [project.entry-points."usd_validation_nvidia"]
@@ -44,6 +48,11 @@ test = ["pytest"]
 path = "../_tooling/build_hook.py"
 module = "simready.foundation.tier_pcb"
 reverse_domain = "com.nvidia.simready"
+package_licenses = [
+    "usd-validation-nvidia-LICENSE.txt",
+    "usd-validation-nvidia-THIRD_PARTY_NOTICES.md",
+    "usd-core-LICENSE.txt",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["simready"]
@@ -52,5 +61,5 @@ packages = ["simready"]
 "_build/python/simready/foundation/tier_pcb/requirements" = "simready/foundation/tier_pcb/requirements"
 
 [build-system]
-requires = ["hatchling", "usd-profiles-nvidia"]
+requires = ["hatchling>=1.27", "usd-profiles-nvidia"]
 build-backend = "hatchling.build"

@@ -1,12 +1,25 @@
 # PCB Assembly profile: a populated circuit board assembly (PCBA) as a USD asset - board plus
-# every placed component, whatever produced it. Composes all six PCB features, whose 38
-# CI/CG/BG/UO requirements are all enforced by the tier's validators.
+# every placed component, whatever produced it. Composes all seven PCB capabilities
+# (41 requirements).
+# 0.1.0 is the original cut, six capabilities with site occupancy under one code (BG.012). 1.0.0
+# is the cut by entity. Both stay published; 0.1.0 is not changed.
 [PCB-Assembly]
 "0.1.0" = {features = [
-    {"FET_211_STANDARD" = {version = "0.1.0"}}, # "PCB Component Identity"
-    {"FET_212_STANDARD" = {version = "0.1.0"}}, # "PCB Component Geometry"
-    {"FET_213_STANDARD" = {version = "0.1.0"}}, # "PCB Board Geometry"
-    {"FET_214_STANDARD" = {version = "0.1.0"}}, # "PCB USD Core"
-    {"FET_215_STANDARD" = {version = "0.1.0"}}, # "PCB AOI Appearance"
-    {"FET_216_STANDARD" = {version = "0.1.0"}}, # "PCB Delivery Package"
+], capabilities = [
+    {selector = "CAP211_PcbComponentIdentity.0-1-0"},
+    {selector = "CAP212_PcbComponentGeometry.0-1-0"},
+    {selector = "CAP213_PcbBoardGeometry.0-1-0"},
+    {selector = "CAP214_PcbUsdCore.0-1-0"},
+    {selector = "CAP215_PcbAoiAppearance.0-1-0"},
+    {selector = "CAP216_PcbDeliveryPackage.0-1-0"},
+]}
+"1.0.0" = {features = [
+], capabilities = [
+    {selector = "CAP211_PcbComponentIdentity.1-0-0"},
+    {selector = "CAP212_PcbComponentGeometry.1-0-0"},
+    {selector = "CAP213_PcbBoardGeometry.1-0-0"},
+    {selector = "CAP214_PcbUsdCore.1-0-0"},
+    {selector = "CAP215_PcbAoiAppearance.1-0-0"},
+    {selector = "CAP216_PcbDeliveryPackage.1-0-0"},
+    {selector = "CAP217_PcbAssembly.1-0-0"},
 ]}

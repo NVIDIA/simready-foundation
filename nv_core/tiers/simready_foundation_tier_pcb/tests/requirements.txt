@@ -1,0 +1,23 @@
+# Test dependencies for the PCB tier suite (tier_pcb in repo.toml).
+#
+# The tiers are editable-installed from this checkout: the tests discover them
+# through their `simready.tier` entry points, and tier_core supplies the
+# Foundations 2 contract loader (and requires the Newton tier). That also pulls
+# in each tier's own dependencies, so nothing here mirrors a pyproject.toml.
+#
+# SIMREADY_TIERS_ROOT comes from the suite's env_vars: uv resolves a relative
+# path in this file against the working directory, not against this file.
+
+pytest==9.0.3
+
+-e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_core
+-e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_newton
+-e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_pcb[usd]
+
+# The profile tests validate through simready.validate. Dotted CAP IDs require
+# the Foundations 2 reader.
+simready-validate>=2026.10.0rc1,<2026.11
+
+# conftest.py regenerates the requirement enums when a wheel build has removed
+# them from the checkout.
+usd-profiles-nvidia

@@ -1,10 +1,20 @@
-# PCB Board Base profile: the board-level subset of PCB-Assembly - board geometry, USD
-# core conventions, appearance and delivery packaging, without the two placed-component
-# features. A bare (unpopulated) board is validated with it; a populated board also passes it.
+# PCB Board profile: the board on its own - board geometry, USD core conventions, appearance
+# and delivery packaging. A bare (unpopulated) board is validated with it; a populated board also
+# passes it.
+# 0.1.0 is the original cut, six capabilities with site occupancy under one code (BG.012). 1.0.0
+# is the cut by entity. Both stay published; 0.1.0 is not changed.
 [PCB-Board]
 "0.1.0" = {features = [
-    {"FET_213_STANDARD" = {version = "0.1.0"}}, # "PCB Board Geometry"
-    {"FET_214_STANDARD" = {version = "0.1.0"}}, # "PCB USD Core"
-    {"FET_215_STANDARD" = {version = "0.1.0"}}, # "PCB AOI Appearance"
-    {"FET_216_STANDARD" = {version = "0.1.0"}}, # "PCB Delivery Package"
+], capabilities = [
+    {selector = "CAP213_PcbBoardGeometry.0-1-0"},
+    {selector = "CAP214_PcbUsdCore.0-1-0"},
+    {selector = "CAP215_PcbAoiAppearance.0-1-0"},
+    {selector = "CAP216_PcbDeliveryPackage.0-1-0"},
+]}
+"1.0.0" = {features = [
+], capabilities = [
+    {selector = "CAP213_PcbBoardGeometry.1-0-0"},
+    {selector = "CAP214_PcbUsdCore.1-0-0"},
+    {selector = "CAP215_PcbAoiAppearance.1-0-0"},
+    {selector = "CAP216_PcbDeliveryPackage.1-0-0"},
 ]}

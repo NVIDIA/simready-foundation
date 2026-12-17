@@ -1,0 +1,16 @@
+{
+  "id": "CAP215_PcbAoiAppearance.0-1-0",
+  "display_name": "PCB AOI Appearance",
+  "legacy_identity": {
+    "id": "FET_215_STANDARD",
+    "version": "0.1.0"
+  },
+  "requirements": [
+    "CG.009",
+    "CG.010",
+    "CG.011",
+    "CG.012",
+    "UO.011",
+    "UO.017"
+  ]
+}

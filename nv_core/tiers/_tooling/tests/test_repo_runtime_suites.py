@@ -41,8 +41,9 @@ def test_default_suites_preserve_upstream_coverage_and_add_newton():
         "tier_core",
         "tier_aif",
         "tier_newton",
+        "tier_pcb",
     ]
-    assert len({config["suites"][name]["log_file"] for name in config["default_suite"]}) == 6
+    assert len({config["suites"][name]["log_file"] for name in config["default_suite"]}) == 7
 
 
 @pytest.mark.parametrize("tier", ["core", "newton"])

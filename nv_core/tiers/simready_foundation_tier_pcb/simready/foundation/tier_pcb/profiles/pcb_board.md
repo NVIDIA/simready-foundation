@@ -2,36 +2,68 @@
 
 This document describes how to author a USD asset that conforms to the `PCB-Board` profile:
 the **board-level subset** of the PCB contract — the fabricated board's geometry, the USD core
-conventions, appearance, and delivery packaging — without the two features that describe placed
+conventions, appearance, and delivery packaging — without the capabilities that describe placed
 components.
 
 `PCB-Board` is what a **bare (unpopulated) board** is validated against. It is a subset of
-[`PCB-Assembly`](pcb_assembly), so a populated board that passes `PCB-Assembly` also passes
+[`PCB-Assembly`](pcb_assembly.md), so a populated board that passes `PCB-Assembly` also passes
 `PCB-Board`; the profile does not forbid components, it simply does not check them. Use it for
 a board asset that exists without, or ahead of, its component data, whatever produced it.
 
 ## Profile definition
 
-Profile `0.1.0` implements the board-level parts of the **PCB to USD input contract v1.0.2**. Wheel
-`0.1.0a1`, the features and the contract have separate version identifiers; the contract's document
-version is not the `--version` argument.
+The PCB capabilities are cut by entity, so that a component package, a board and an assembly can
+each be validated on their own:
+
+- [`PCB-Component`](pcb_component.md) validates one component package file, before it is placed.
+- [`PCB-Board`](pcb_board.md) validates one board, with or without components.
+- [`PCB-Assembly`](pcb_assembly.md) validates the populated board: the board, its components, and
+  how they connect.
+
+The validator rules implement the PCB to USD input contract, version 1.1.0. How the rules are
+grouped into capabilities and profiles is defined by this tier, as are four requirements the input
+contract does not have under these codes: `CI.008` (a package describes itself) and `BG.015`,
+`BG.016`, `BG.017`, which carry the input contract's `BG.012` by entity.
+
+The PCB contracts are **capabilities** (`CAP…`), not features: under Foundations 2 a feature is a
+contract with a runtime test, and the PCB rules are static checks of authored data. Each contract ID
+carries its version as the last dotted segment (`0-1-0`, `1-0-0`).
+
+Two versions are published side by side. `1.0.0` is the cut by entity described here. `0.1.0` is
+the original cut, kept unchanged: six capabilities, with site occupancy and association under the
+single code [`BG.012`](../rules_and_reqs/pcb_aoi/board_geometry/requirements/hole-occupancy.md). At `0.1.0` the board capability also carries `BG.003` and the association checks, which apply only where components are present. The
+tables below describe `1.0.0`; each capability page lists its `0-1-0` requirements.
 
 ```toml
 [PCB-Board]
 "0.1.0" = {features = [
-    {"FET_213_STANDARD" = {version = "0.1.0"}}, # "PCB Board Geometry"
-    {"FET_214_STANDARD" = {version = "0.1.0"}}, # "PCB USD Core"
-    {"FET_215_STANDARD" = {version = "0.1.0"}}, # "PCB AOI Appearance"
-    {"FET_216_STANDARD" = {version = "0.1.0"}}, # "PCB Delivery Package"
+], capabilities = [
+    {selector = "CAP213_PcbBoardGeometry.0-1-0"},
+    {selector = "CAP214_PcbUsdCore.0-1-0"},
+    {selector = "CAP215_PcbAoiAppearance.0-1-0"},
+    {selector = "CAP216_PcbDeliveryPackage.0-1-0"},
+]}
+"1.0.0" = {features = [
+], capabilities = [
+    {selector = "CAP213_PcbBoardGeometry.1-0-0"},
+    {selector = "CAP214_PcbUsdCore.1-0-0"},
+    {selector = "CAP215_PcbAoiAppearance.1-0-0"},
+    {selector = "CAP216_PcbDeliveryPackage.1-0-0"},
 ]}
 ```
 
-| Feature | Codes | What it governs |
+At `1.0.0`, four capabilities:
+
+| Capability | Codes | What it governs |
 |---|---|---|
-| [FET_213_STANDARD — PCB Board Geometry](../features/FET_213_STANDARD) | `BG.001`, `BG.002`, `BG.003`, `BG.005`, `BG.007`, `BG.008`, `BG.010`, `BG.012` | board thickness, copper and mask geometry, barrels at through-hole joints, pad numbers, paste association and side, hole geometry, site occupancy and pin↔pad association |
-| [FET_214_STANDARD — PCB USD Core](../features/FET_214_STANDARD) | `UO.001`, `UO.003`, `UO.006`, `UO.009`, `UO.010`, `UO.014` | board root and stage layout, stage conventions (Z-up, millimetres), mesh roles, the `pcba:` namespace, origin convention |
-| [FET_215_STANDARD — PCB AOI Appearance](../features/FET_215_STANDARD) | `CG.009`, `CG.010`, `CG.011`, `CG.012`, `UO.011`, `UO.017` | polarity, markings, nominal appearance, per-surface material class, material binding, role/material consistency |
-| [FET_216_STANDARD — PCB Delivery Package](../features/FET_216_STANDARD) | `UO.012`, `UO.013`, `UO.015`, `UO.016` | relative self-contained references, package manifest, provenance, file naming |
+| [CAP213_PcbBoardGeometry — PCB Board Geometry](../capabilities/CAP213_PcbBoardGeometry.md) `1-0-0` | `BG.001`, `BG.002`, `BG.005`, `BG.007`, `BG.008`, `BG.010`, `BG.015`, `UO.001`, `UO.003`, `UO.014` | the board on its own: thickness, copper and mask geometry, pads, paste, hole geometry, site occupancy, board root, stage layout, origin convention |
+| [CAP214_PcbUsdCore — PCB USD Core](../capabilities/CAP214_PcbUsdCore.md) `1-0-0` | `UO.006`, `UO.009`, `UO.010` | conventions that apply to any PCB file: stage conventions (Z-up, millimetres), mesh roles, the `pcba:` namespace |
+| [CAP215_PcbAoiAppearance — PCB AOI Appearance](../capabilities/CAP215_PcbAoiAppearance.md) `1-0-0` | `CG.009`, `CG.010`, `CG.011`, `CG.012`, `UO.011`, `UO.017` | polarity, markings, nominal appearance, per-surface material class, material binding, role/material consistency |
+| [CAP216_PcbDeliveryPackage — PCB Delivery Package](../capabilities/CAP216_PcbDeliveryPackage.md) `1-0-0` | `UO.012`, `UO.013`, `UO.015`, `UO.016` | relative self-contained references, package manifest, provenance, file naming |
+
+The rules that need placed components (barrels at occupied through-hole joints, association
+resolution, pad-at-pin geometry) are in `CAP217_PcbAssembly`, which this profile does not select.
+`BG.015` is the part of site occupancy a board can state on its own.
 
 ## What a conformant asset looks like
 
@@ -51,8 +83,8 @@ version is not the `--version` argument.
 - **Materials agree with roles.** A mesh bound to a material is bound to one whose class matches its
   role (copper geometry to a copper-class material, and so on).
 - **No components required.** Checks that resolve an association against a component's pins, or
-  require a barrel for a placed through-hole part, are skipped when the stage carries no
-  components. They apply in full once the board is populated and validated as `PCB-Assembly`.
+  require a barrel for a placed through-hole part, are not part of this profile. They apply once
+  the board is populated and validated as `PCB-Assembly`.
 
 ## Known-missing fields
 
@@ -68,8 +100,11 @@ retain all three buckets, use the contract's reference validator.
 ## Validate
 
 ```bash
-simready-validate --profile PCB-Board --version 0.1.0 board.usda -v
+simready-validate --profile PCB-Board --version 1.0.0 board.usda -v
 ```
+
+The reference sample is `sample_content/pcb/board/board_bare.usda`, a board with no components
+placed.
 
 Select the profile explicitly as above; `pcba:*` attributes alone do not select it.
 
@@ -77,4 +112,4 @@ Select the profile explicitly as above; `pcba:*` attributes alone do not select 
 
 The profile shares core's `upAxis = Z` convention (`UN.006`) but its millimetre stage
 (`metersPerUnit = 0.001`) differs from core's `UN.007` (`metersPerUnit = 1.0`), so it does not
-include core's Minimal Placeable Visual feature (`FET_001_STANDARD`).
+include core's Minimal Placeable Visual feature (`FET001_MinimalPlaceableVisual`).

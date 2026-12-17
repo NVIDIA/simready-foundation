@@ -1,0 +1,16 @@
+{
+  "id": "CAP217_PcbAssembly.1-0-0",
+  "display_name": "PCB Assembly",
+  "legacy_identity": {
+    "id": "FET_217_STANDARD",
+    "version": "1.0.0"
+  },
+  "requirements": [
+    "CI.001",
+    "CG.001",
+    "UO.008",
+    "BG.003",
+    "BG.016",
+    "BG.017"
+  ]
+}

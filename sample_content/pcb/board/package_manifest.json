@@ -1,0 +1,8 @@
+{
+  "comment": "Example package-file BOM (UO.013): the inventory of files a distributed bare-board package contains. Referenced by board_bare.usda's pcba:board:packageManifest.",
+  "package": "DEMO-BOARD-A",
+  "files": [
+    { "path": "board_bare.usda", "role": "board_root" },
+    { "path": "package_manifest.json", "role": "manifest" }
+  ]
+}

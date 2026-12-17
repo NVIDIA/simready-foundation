@@ -14,6 +14,7 @@ pytest==9.0.3
 -e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_core
 -e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_isaac
 -e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_newton
+-e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_pcb
 -e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_sensors
 -e ${SIMREADY_TIERS_ROOT}/simready_foundation_tier_template
 

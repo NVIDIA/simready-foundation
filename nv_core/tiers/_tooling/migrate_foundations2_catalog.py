@@ -98,6 +98,14 @@ FAMILY_NAMES = {
     "201": "ConnectionPoints",
     "202": "ThermalCooling",
     "203": "Electrical",
+    # PCB tier.
+    "211": "PcbComponentIdentity",
+    "212": "PcbComponentGeometry",
+    "213": "PcbBoardGeometry",
+    "214": "PcbUsdCore",
+    "215": "PcbAoiAppearance",
+    "216": "PcbDeliveryPackage",
+    "217": "PcbAssembly",
     "1000": "TemplateSmoke",
 }
 

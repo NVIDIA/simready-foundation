@@ -107,6 +107,7 @@ The [tier catalog](../shared/tiers/tiers.md) lists the available Foundation tier
 | Core | `simready-foundation-tier-core` | The Core, Hierarchy, Visualization, Physics Bodies, Isaac Sim, Non-Visual Sensors, Semantic Labels, Dataset Taxonomies, and Packaging capabilities; the neutral, PhysX, and Isaac prop profiles; the robot and gripper profiles; the package profiles; the Open Taxonomy profiles; and the Foundation runtime tests. |
 | AIF | `simready-foundation-tier-aif` | The AI Factory equipment capabilities (class metadata, connection points, thermal cooling, electrical) and the `AIF-Entity` profile for CDU, CRAH, UPS and compute-rack assets. An incubation tier owned by the AI Factory programme; depends on Core. |
 | Sensors | `simready-foundation-tier-sensors` | IMU, joint sensor, RTX LiDAR, and render-product contracts; the `Sensor-IMU`, `Sensor-Joint`, `Sensor-Camera`, and `Sensor-LiDAR` profiles and their runtime tests. Sensor profiles apply alongside the asset's primary profile. |
+| PCB (development) | `simready-foundation-tier-pcb` | PCB and PCBA component identity, component and board geometry, USD organization, AOI appearance, delivery-package and assembly capabilities; the `PCB-Assembly`, `PCB-Board` and `PCB-Component` profiles. A development tier that is not yet published to a package index: build and install it from the checkout. See the [PCB tier page](../shared/tiers/pcb.md). |
 
 ```{note}
 Additional tiers are in development, including tiers contributed by teams

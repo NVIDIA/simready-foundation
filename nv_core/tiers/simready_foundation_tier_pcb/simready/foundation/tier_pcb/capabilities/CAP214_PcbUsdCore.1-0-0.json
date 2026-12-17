@@ -1,0 +1,13 @@
+{
+  "id": "CAP214_PcbUsdCore.1-0-0",
+  "display_name": "PCB USD Core",
+  "legacy_identity": {
+    "id": "FET_214_STANDARD",
+    "version": "1.0.0"
+  },
+  "requirements": [
+    "UO.006",
+    "UO.009",
+    "UO.010"
+  ]
+}
