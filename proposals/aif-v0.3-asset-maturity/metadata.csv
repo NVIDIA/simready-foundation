@@ -1,0 +1,5 @@
+Parameter,JSON field,JSON type,Requirement,Meaning,Proposed values or constraint
+Sidecar format,format_version,string,Required when a sidecar is present,Encoding version of the optional package sidecar.,1.0 (string)
+Asset claims,claims,array of objects,Required when a sidecar is present,Claims for the subset of declared roots the publisher chooses to assess.,At least one entry when present. Omit the sidecar when no root has a claim.
+Asset target,claims[].asset,string,Required within an authored claim,Identifies the whole asset that the publisher assessed.,Exact package-relative path in the registered root USD list. Each root may appear at most once.
+Publisher maturity,claims[].maturity,string,Optional per asset. Required within an authored claim.,Identifies the publisher vocabulary and its state. An omitted claim has no default maturity.,Format 1.0 standard values are estimated | preliminary | validated | released. Other vocabularies use vocabulary:state.

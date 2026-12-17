@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Optional AIF v0.3 publisher maturity sidecar",
+  "description": "Applies only when a publisher declares maturity for one or more assets. A package may omit this sidecar entirely.",
+  "type": "object",
+  "required": ["format_version", "claims"],
+  "properties": {
+    "format_version": { "const": "1.0" },
+    "claims": {
+      "description": "List only the assets for which the publisher declares maturity. Each declared root may have zero or one claim. Package validation checks root membership and uniqueness by asset.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["asset", "maturity"],
+        "properties": {
+          "asset": {
+            "description": "Forward-slash path from the package root to an entry in the OpenUSD root layers list.",
+            "type": "string",
+            "pattern": "^(?!\\.{1,2}(?:/|$))(?!.*(?:/\\.{1,2})(?:/|$))(?:[^/\\\\:\\u0000-\\u001f]+/)*[^/\\\\:\\u0000-\\u001f]+\\.(?:usd|usda|usdc)(?![\\s\\S])"
+          },
+          "maturity": {
+            "description": "Use a bare state from the standard vocabulary or a qualified state from another publisher's vocabulary.",
+            "type": "string",
+            "oneOf": [
+              { "enum": ["estimated", "preliminary", "validated", "released"] },
+              { "pattern": "^(?!nvidia:)[A-Za-z][A-Za-z0-9._-]*:[A-Za-z][A-Za-z0-9._-]*(?![\\s\\S])" }
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
