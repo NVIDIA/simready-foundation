@@ -1,0 +1,9 @@
+{
+  "format_version": "1.0",
+  "claims": [
+    {
+      "asset": "Synthetic_CDU/asset/Synthetic_CDU.usda",
+      "maturity": "preliminary"
+    }
+  ]
+}
