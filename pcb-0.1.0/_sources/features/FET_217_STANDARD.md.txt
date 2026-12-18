@@ -1,0 +1,12 @@
+---
+orphan: true
+---
+
+# `FET_217_STANDARD`
+
+```{raw} html
+<meta http-equiv="refresh" content="0; url=../capabilities/CAP217_PcbAssembly.html" />
+<link rel="canonical" href="../capabilities/CAP217_PcbAssembly.html" />
+```
+
+This published feature route moved to [`CAP217_PcbAssembly`](../capabilities/CAP217_PcbAssembly.md) (Foundations 1 ID: `FET_217_STANDARD`).

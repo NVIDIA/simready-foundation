@@ -4,6 +4,64 @@
         "version": "1.0.0",
         "requirements": [
             {
+                "code": "DISP.003",
+                "version": null,
+                "name": "display-opacity-values",
+                "compatibility": "open-usd",
+                "tags": [
+                    "correctness"
+                ],
+                "validator": "disp-003",
+                "parameters": [],
+                "metadata": {
+                    "path": "rules_and_reqs/visualization/display_color/requirements/display-opacity-values.html",
+                    "internal_path": "rules_and_reqs/visualization/display_color/requirements/display-opacity-values.md"
+                },
+                "message": "Display opacity, where authored, must lie within its valid range and agree with its declared interpolation.",
+                "examples": [
+                    {
+                        "snippet": {
+                            "language": "usd",
+                            "content": "def Mesh \"bracket\"\n{\n    color3f[] primvars:displayColor = [(0.4, 0.4, 0.42)] (\n        interpolation = \"constant\"\n    )\n}"
+                        },
+                        "name": "not authored, geometry is treated as fully opaque",
+                        "result": "success"
+                    },
+                    {
+                        "snippet": {
+                            "language": "usd",
+                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    float[] primvars:displayOpacity = [0.25] (\n        interpolation = \"constant\"\n    )\n}"
+                        },
+                        "name": "authored, in range",
+                        "result": "success"
+                    },
+                    {
+                        "snippet": {
+                            "language": "usd",
+                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    float[] primvars:displayOpacity = [1.5] (\n        interpolation = \"constant\"\n    )\n}"
+                        },
+                        "name": "opacity outside [0,1]",
+                        "result": "failure"
+                    },
+                    {
+                        "snippet": {
+                            "language": "usd",
+                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    float primvars:displayOpacity = 0.25 (\n        interpolation = \"constant\"\n    )\n}"
+                        },
+                        "name": "a scalar float, not the declared float[]",
+                        "result": "failure"
+                    },
+                    {
+                        "snippet": {
+                            "language": "usd",
+                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    double[] primvars:displayOpacity = [0.25] (\n        interpolation = \"constant\"\n    )\n}"
+                        },
+                        "name": "double[], a precision variant of the declared float[]",
+                        "result": "failure"
+                    }
+                ]
+            },
+            {
                 "code": "DISP.002",
                 "version": null,
                 "name": "display-color-values",
@@ -14,8 +72,8 @@
                 "validator": "disp-002",
                 "parameters": [],
                 "metadata": {
-                    "path": "capabilities/visualization/display_color/requirements/display-color-values.html",
-                    "internal_path": "capabilities/visualization/display_color/requirements/display-color-values.md"
+                    "path": "rules_and_reqs/visualization/display_color/requirements/display-color-values.html",
+                    "internal_path": "rules_and_reqs/visualization/display_color/requirements/display-color-values.md"
                 },
                 "message": "Authored display colour values must lie within the range a consumer can interpret.",
                 "examples": [
@@ -86,64 +144,6 @@
                 ]
             },
             {
-                "code": "DISP.003",
-                "version": null,
-                "name": "display-opacity-values",
-                "compatibility": "open-usd",
-                "tags": [
-                    "correctness"
-                ],
-                "validator": "disp-003",
-                "parameters": [],
-                "metadata": {
-                    "path": "capabilities/visualization/display_color/requirements/display-opacity-values.html",
-                    "internal_path": "capabilities/visualization/display_color/requirements/display-opacity-values.md"
-                },
-                "message": "Display opacity, where authored, must lie within its valid range and agree with its declared interpolation.",
-                "examples": [
-                    {
-                        "snippet": {
-                            "language": "usd",
-                            "content": "def Mesh \"bracket\"\n{\n    color3f[] primvars:displayColor = [(0.4, 0.4, 0.42)] (\n        interpolation = \"constant\"\n    )\n}"
-                        },
-                        "name": "not authored, geometry is treated as fully opaque",
-                        "result": "success"
-                    },
-                    {
-                        "snippet": {
-                            "language": "usd",
-                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    float[] primvars:displayOpacity = [0.25] (\n        interpolation = \"constant\"\n    )\n}"
-                        },
-                        "name": "authored, in range",
-                        "result": "success"
-                    },
-                    {
-                        "snippet": {
-                            "language": "usd",
-                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    float[] primvars:displayOpacity = [1.5] (\n        interpolation = \"constant\"\n    )\n}"
-                        },
-                        "name": "opacity outside [0,1]",
-                        "result": "failure"
-                    },
-                    {
-                        "snippet": {
-                            "language": "usd",
-                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    float primvars:displayOpacity = 0.25 (\n        interpolation = \"constant\"\n    )\n}"
-                        },
-                        "name": "a scalar float, not the declared float[]",
-                        "result": "failure"
-                    },
-                    {
-                        "snippet": {
-                            "language": "usd",
-                            "content": "def Mesh \"window\"\n{\n    color3f[] primvars:displayColor = [(0.8, 0.85, 0.9)] (\n        interpolation = \"constant\"\n    )\n    double[] primvars:displayOpacity = [0.25] (\n        interpolation = \"constant\"\n    )\n}"
-                        },
-                        "name": "double[], a precision variant of the declared float[]",
-                        "result": "failure"
-                    }
-                ]
-            },
-            {
                 "code": "DISP.001",
                 "version": null,
                 "name": "display-color-coverage",
@@ -154,8 +154,8 @@
                 "validator": "disp-001",
                 "parameters": [],
                 "metadata": {
-                    "path": "capabilities/visualization/display_color/requirements/display-color-coverage.html",
-                    "internal_path": "capabilities/visualization/display_color/requirements/display-color-coverage.md"
+                    "path": "rules_and_reqs/visualization/display_color/requirements/display-color-coverage.html",
+                    "internal_path": "rules_and_reqs/visualization/display_color/requirements/display-color-coverage.md"
                 },
                 "message": "Every renderable geometry prim must resolve a display colour, authored on the prim or inherited from an ancestor.",
                 "examples": [
@@ -186,9 +186,10 @@
                 ]
             }
         ],
+        "fail_on_warning": [],
         "metadata": {
-            "path": "capabilities/visualization/display_color/capability-display_color.html",
-            "internal_path": "capabilities/visualization/display_color/capability-display_color.md"
+            "path": "rules_and_reqs/visualization/display_color/capability-display_color.html",
+            "internal_path": "rules_and_reqs/visualization/display_color/capability-display_color.md"
         }
     }
 }
